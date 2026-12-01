@@ -8,7 +8,8 @@ import pytest
 import yaml
 
 from meromixis.cli import main
-from meromixis.pcm.deffiles import RunSpec, one_d_twin, pseudo_altitudes, render_callphys, render_traceur, write_run_dir
+from meromixis.pcm.deffiles import (RunSpec, one_d_twin, pseudo_altitudes, render_callphys, render_diagfi,
+                                     render_traceur, write_run_dir)
 from meromixis.pcm.grid import expand, load, teq_nodes, write_all
 
 CONFIG = Path(__file__).resolve().parents[1] / "experiments" / "steam_rising.yaml"
@@ -86,7 +87,8 @@ def test_write_run_directories(tmp_path):
     assert "--account=def-ncowan" in job and "Everything is cool" in job and "sbatch job.slurm" in job
     assert (d / "z2sig.def").read_text().splitlines()[0] == "0.43429448"
     one = write_run_dir(one_d_twin(RunSpec()), tmp_path)
-    assert (one / "rcm1d.def").exists() and not (one / "run.def").exists()
+    assert (one / "rcm1d.def").exists()
+    assert "run_1d=.true." in (one / "run.def").read_text()  # rcm1d aborts without it
     dirs = write_all(CONFIG, tmp_path / "sweep")
     assert (tmp_path / "sweep" / "runs.tsv").read_text().count("\n") == len(load(CONFIG)) + 1
     assert len(dirs) > len(load(CONFIG))  # 1-D twins included
@@ -188,3 +190,23 @@ def test_pcm_saturation_matches_the_condensable_table():
     for k, v in PCM_H2O.items():
         assert float(kv[k]) == v, k
     assert pcm_saturation().psat_s(273.16) == pytest.approx(611.657)
+
+
+def test_passive_tracer_step(tmp_path):
+    """tracer_step_p adds an option-free tracer, its step profile, a newstart entry and zkh output."""
+    from meromixis.pcm.deffiles import PASSIVE_TRACER
+
+    s = replace(RunSpec(), tracer_step_p=2.0e5)
+    d = write_run_dir(s, tmp_path)
+    tr = (d / "traceur.def").read_text().splitlines()
+    assert tr[1] == "3" and tr[-1] == PASSIVE_TRACER and "is_condensable=1" in tr[2]
+    prof = np.array((d / f"profile_{PASSIVE_TRACER}").read_text().split(), float)
+    p_lay = s.p_bot * 10.0 ** (-pseudo_altitudes(s))
+    assert prof[0] == 0.0 and len(prof) == s.nlev + 1
+    assert np.array_equal(prof[1:], (p_lay > 2.0e5).astype(float))
+    ns = (d / "newstart.in").read_text().splitlines()
+    i = ns.index("q=profile", ns.index("q=profile") + 1)
+    assert ns[i + 1] == "3"
+    diag = (d / "diagfi.def").read_text().split()
+    assert "zkh" in diag and PASSIVE_TRACER in diag
+    assert "zkh" not in render_diagfi(RunSpec())

@@ -52,13 +52,16 @@ T_AXIS = (40.0, 55.0, 70.0, 90.0, 110.0, 130.0, 150.0, 170.0, 200.0, 240.0, 280.
 
 
 def write_power_law_dir(axes_dir, out_dir, bands, kappa_th, kappa_vi, kappa_pexp, mugaz_ref,
-                        p_ref=1.0e5, t_axis=T_AXIS) -> Path:
+                        p_ref=1.0e5, t_axis=T_AXIS, stellar_split=True) -> Path:
     """A corrk directory with the p, q, g and band files of ``axes_dir`` (linked) and power-law k data.
 
     ``out_dir``'s name must not start with "null", or the model zeroes the table.  It
     gets its own T axis: the model stops if any level is hotter than the last node
     (700 K in the borrowed Jupiter axes, below the 714 K bottom of a lidded column),
     and the k-values do not depend on T, so a wider axis costs nothing.
+
+    ``stellar_split=False`` puts every stellar band on kappa_vi's law, as the emulator
+    does, instead of the long-wave ones (4.8% of a 3457 K star at 20x25) on kappa_th's.
     """
     axes_dir, out_dir = Path(axes_dir), Path(out_dir)
     if out_dir.name.startswith("null"):
@@ -84,6 +87,8 @@ def write_power_law_dir(axes_dir, out_dir, bands, kappa_th, kappa_vi, kappa_pexp
     for name, kind in (("corrk_gcm_IR.dat", "IR"), ("corrk_gcm_VI.dat", "VI")):
         centres = band_centres(axes_dir / bands / f"narrowbands_{kind}.in")
         nb, nl = len(centres), n_longwave(centres)
+        if kind == "VI" and not stellar_split:
+            nl = 0  # every stellar band on kappa_vi's law, as in the emulator (one visible channel)
         k = power_law_table(logp, n_t, n_q, nb, n_g, kappa_th, kappa_pexp, mugaz_ref, p_ref)
         k[:, :, :, nl:, :] = power_law_table(logp, n_t, n_q, nb - nl, n_g, kappa_vi, kappa_pexp, mugaz_ref, p_ref)
         np.savetxt(out_dir / bands / name, k.ravel(order="F"), fmt="%.6e")

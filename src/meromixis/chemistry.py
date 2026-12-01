@@ -9,9 +9,9 @@ fits reproduce the tabulated Delta_G to better than 1 kJ/mol over 300-3000 K, e.
 Kp(steam reforming, 1000 K) = 26.5 bar^2.
 
 Chemical timescales follow the Zahnle & Marley (2014) quench approximations.
-VERIFY: the prefactors/exponents below were transcribed from memory of that paper
-(their eqs. for t_CO and t_NH3); check them against the published text before any
-number derived from them goes into a manuscript (docs/VERIFY.md, item C1).
+Checked against the text of arXiv:1408.6283v2 (Eqs. 12-14 and 32; pressures in atm,
+t_mix = H^2/K_zz with L = H), which closes docs/VERIFY.md item C1 except for one
+caveat: the CO fit spans metallicities m <= 3, and 100x solar is an extrapolation.
 """
 from __future__ import annotations
 
@@ -60,14 +60,29 @@ def co_equilibrium(T, p, x_c, x_o, x_h2):
     return 2.0 * r * x_c * x_o / (bb + disc)
 
 
+P_ATM = 101325.0  # Pa; Zahnle & Marley (2014) give pressures in atmospheres
+
+
 def t_chem_nh3(T, p):
-    """NH3 <-> N2 interconversion time, s (Zahnle & Marley 2014).  p in Pa.  VERIFY C1."""
-    return 1.0e-7 / (np.asarray(p, float) / 1.0e5) * np.exp(52000.0 / np.asarray(T, float))
+    """NH3 <-> N2 interconversion time, s: Zahnle & Marley (2014) Eq. 32.  p in Pa.
+
+    No metallicity dependence is fitted.  Use with t_mix = H^2 / K_zz (their L = H rule).
+    """
+    return 1.0e-7 / (np.asarray(p, float) / P_ATM) * np.exp(52000.0 / np.asarray(T, float))
 
 
 def t_chem_co(T, p, metallicity=1.0):
-    """CO <-> CH4 interconversion time, s (Zahnle & Marley 2014).  p in Pa.  VERIFY C1."""
-    return 1.5e-6 / (np.asarray(p, float) / 1.0e5) * metallicity**-0.7 * np.exp(42000.0 / np.asarray(T, float))
+    """CO <-> CH4 interconversion time, s: Zahnle & Marley (2014) Eqs. 12-14.  p in Pa.
+
+    The high-temperature fit t_q1 = 1.5e-6 p^-1 m^-0.7 exp(42000/T) and the
+    low-temperature fit t_q2 = 40 p^-2 exp(25000/T) combine harmonically.  m is
+    metallicity relative to solar; the fits span m <= 3 only, so m^-0.7 at 100x solar
+    (a factor 0.04) is an extrapolation.
+    """
+    p_atm, T = np.asarray(p, float) / P_ATM, np.asarray(T, float)
+    t_q1 = 1.5e-6 / p_atm * metallicity**-0.7 * np.exp(42000.0 / T)
+    t_q2 = 40.0 / p_atm**2 * np.exp(25000.0 / T)
+    return 1.0 / (1.0 / t_q1 + 1.0 / t_q2)
 
 
 def kzz_mixing_length(col: Column):

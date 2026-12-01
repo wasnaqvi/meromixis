@@ -94,6 +94,10 @@ class RunSpec:
     # Grey only: kappa_IR and kappa_VI ~ (p / 1 bar)**kappa_pexp.  Nonzero needs a corrk
     # table that carries them (pcm.greytable); kappa_IR/kappa_VI are then floors.
     kappa_pexp: float = 0.0
+    # Passive tracer PASSIVE_TRACER, 1 at p > tracer_step_p and 0 above it at the start
+    # (0 = none).  With the step at the base of the stable layer, its rise measures
+    # the leak through the layer directly, free of condensation.
+    tracer_step_p: float = 0.0
     corrkdir: str = "SET_ME_H2-He-H2Ovar"  # no public table has x_H2O > 1e-2 in H2/He
     bands: str = "38x36"
     datadir: str = "./datagcm"
@@ -158,11 +162,12 @@ class RunSpec:
 
     @property
     def tracer_names(self) -> tuple[str, ...]:
+        passive = (PASSIVE_TRACER,) if self.tracer_step_p > 0 else ()
         if self.water_scheme == "generic":
-            return (f"{self.condensable_name}_vap", f"{self.condensable_name}_ice")
+            return (f"{self.condensable_name}_vap", f"{self.condensable_name}_ice") + passive
         if self.water_scheme == "legacy":
-            return ("h2o_vap", "h2o_ice")
-        return ()
+            return ("h2o_vap", "h2o_ice") + passive
+        return passive
 
     def build_command(self, arch: str = "FIR") -> str:
         target = "rcm1d" if self.one_d else "gcm"
@@ -424,11 +429,16 @@ def render_gases(s: RunSpec) -> str:
     )
 
 
+PASSIVE_TRACER = "lidtrac"
+
+
 def render_traceur(s: RunSpec) -> str:
+    """A tracer with no options is passive: initracer leaves is_condensable at 0."""
     names = s.tracer_names
     if s.water_scheme == "generic":
         opt = " is_condensable=1" + (" is_rgcs=1" if s.clouds_radiative else "")
-        return "#ModernTrac-v1\n" + f"{len(names)}\n" + "\n".join(n + opt for n in names) + "\n"
+        lines = [n if n == PASSIVE_TRACER else n + opt for n in names]
+        return "#ModernTrac-v1\n" + f"{len(names)}\n" + "\n".join(lines) + "\n"
     return f"{len(names)}\n" + "".join(n + "\n" for n in names)
 
 
@@ -455,6 +465,8 @@ def render_diagfi(s: RunSpec) -> str:
         base += ["RH_generic", "dtmoistadj"]
     elif s.water_scheme == "legacy":
         base += ["RH", "dtmoistadj"]
+    if s.tracer_step_p > 0 and not s.one_d:
+        base += ["zkh"]  # sub-grid diffusivity; needs the patched trunk (scripts/pcm/patch_trunk.py)
     return "\n".join(base + list(s.tracer_names)) + "\n"
 
 
@@ -507,6 +519,12 @@ def render_profile_vap(s: RunSpec) -> str:
     return "0.0\n" + "\n".join(f"{v:.6e}" for v in q) + "\n"
 
 
+def render_profile_step(s: RunSpec) -> str:
+    """``profile_<PASSIVE_TRACER>``: 0 at the surface, then 1 per layer below tracer_step_p, else 0."""
+    p_lay = s.p_bot * 10.0 ** (-pseudo_altitudes(s))
+    return "0.0\n" + "\n".join("1.0" if p > s.tracer_step_p else "0.0" for p in p_lay) + "\n"
+
+
 def render_newstart_input(s: RunSpec) -> str:
     """Answers for ``newstart`` (option 0, from a start_archive.nc), one per line.
 
@@ -538,7 +556,9 @@ def render_newstart_input(s: RunSpec) -> str:
               "t=profile", "q=0"]
     if s.water_scheme != "dry":
         lines += ["q=profile", "1"]                # tracer 1 is the vapour (traceur.def order)
-    lines += [""]                                  # end of changes: write restart.nc, restartfi.nc
+    if s.tracer_step_p > 0:
+        lines += ["q=profile", str(s.tracer_names.index(PASSIVE_TRACER) + 1)]
+    lines += [""]                                 # end of changes: write restart.nc, restartfi.nc
     return "\n".join(lines) + "\n"
 
 
@@ -696,6 +716,8 @@ def write_run_dir(s: RunSpec, root, account: str = "def-ncowan") -> Path:
             files["newstart.in"] = render_newstart_input(s)
             if s.water_scheme != "dry":
                 files[f"profile_{s.tracer_names[0]}"] = render_profile_vap(s)
+            if s.tracer_step_p > 0:
+                files[f"profile_{PASSIVE_TRACER}"] = render_profile_step(s)
     for name, text in files.items():
         if name.endswith(".def"):
             check_reals(name, text)

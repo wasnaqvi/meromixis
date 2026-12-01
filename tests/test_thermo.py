@@ -72,3 +72,16 @@ def test_moist_gradient_limits():
     assert moist_gradient(t, sat.psat_s(t) * 0.999999, c, sat) == pytest.approx(1.0 / sat.gamma_s(t), rel=1e-3)
     # in between: condensation flattens the profile
     assert moist_gradient(300.0, 1e5, c, sat) < dry_gradient(300.0, 0.0, c)
+
+
+def test_quench_times_follow_zahnle_marley_2014():
+    """Eqs. 12-14 and 32 of arXiv:1408.6283v2, pressures in atm."""
+    from meromixis.chemistry import P_ATM, t_chem_co, t_chem_nh3
+
+    p = 10.0 * P_ATM
+    assert t_chem_nh3(1500.0, p) == pytest.approx(1.0e-8 * np.exp(52000.0 / 1500.0))
+    t1 = 1.5e-7 * 100.0**-0.7 * np.exp(42000.0 / 1200.0)
+    t2 = 0.4 * np.exp(25000.0 / 1200.0)
+    assert t_chem_co(1200.0, p, 100.0) == pytest.approx(1.0 / (1.0 / t1 + 1.0 / t2))
+    # the low-temperature branch takes over in cool, deep gas
+    assert t_chem_co(800.0, 100.0 * P_ATM) < 0.5 * 1.5e-8 * np.exp(42000.0 / 800.0)
