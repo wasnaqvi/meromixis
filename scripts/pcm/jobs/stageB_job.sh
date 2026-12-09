@@ -49,8 +49,10 @@ fi
 
 rm -f used_*.def diagfi.nc restart.nc restartfi.nc
 t0=$(date +%s)
-srun ./gcm.e > lrun$next 2>&1
-rc=$?
+# moistadj_generic prints "moist adjustment for GCS" on every call (~55 million lines,
+# 1.5 GB per 1500-day segment); on a slow /scratch that write alone tripled the run time.
+srun ./gcm.e 2>&1 | grep -av "moist adjustment for GCS" > lrun$next
+rc=${PIPESTATUS[0]}
 echo "gcm rc=$rc, $(( ($(date +%s) - t0) / 60 )) min"
 grep -iE "^ *(moist_convection_inhibition|virtual_theta_correction|nday) *=" used_callphys.def used_run.def
 grep -iE "kmatrix bounds|abort|Everything is cool" lrun$next | sort | uniq -c | head
