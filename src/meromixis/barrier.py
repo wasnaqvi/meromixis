@@ -250,7 +250,10 @@ def steady_state(
         f = f_deep - (f_deep - f_edge) * np.minimum(rho / rho_floor, 1.0)
         loss = (f_deep - f_edge) / rho_floor
     tail = f_edge * np.exp(-np.clip((z - z[i_f]) / ell[i_f], 0.0, 700.0))
-    f = np.where(np.arange(len(p)) >= i_f, np.maximum(np.minimum(f, f_edge), tail) if starved else np.maximum(f, tail), f)
+    # Above the front the gas is optically thin and photolysed at j0, so it decays as
+    # the tail.  Starved: the supply profile is flat at f_edge above the floor, so the
+    # tail alone holds there (taking the max with f_edge would leave a lossless plateau).
+    f = np.where(np.arange(len(p)) >= i_f, tail if starved else np.maximum(f, tail), f)
     return TracerSolution(p[::-1], f[::-1], f_deep, float(loss), float(supply_max), float(p[i_f]), starved)
 
 

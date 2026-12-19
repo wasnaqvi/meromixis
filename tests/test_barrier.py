@@ -91,6 +91,19 @@ def test_front_regimes(cols):
     assert tight.depletion < 1e-2 < leaky.depletion
 
 
+def test_starved_gas_decays_above_the_floor(cols):
+    """Above the UV floor a starved gas is photolysed, not held at its floor value."""
+    p, ci, _ = cols
+    q = quench(ci, "NH3")
+    phot = Photolysis(eta=1.0)
+    tight = steady_state(ci, q.x, q.p, Mixing(k_layer=1e-3), phot)
+    assert tight.supply_limited
+    above = tight.p < tight.p_front
+    f_front = tight.f[np.argmin(abs(tight.p - tight.p_front))]
+    assert np.all(np.diff(tight.f[above]) >= 0)  # rises toward the front (p is top-down)
+    assert tight.f[0] < 1e-6 * f_front  # gone at the model top
+
+
 def test_k_layer_crit_is_the_visibility_threshold(cols):
     p, ci, _ = cols
     q = quench(ci, "NH3")
