@@ -16,6 +16,9 @@ Choices, from the literature rather than from what equilibrates quickly:
 
     python make_greyp_sweep.py --teq 225 250 265 275 285 295 310 --tint 90
 
+--p-top moves the model lid (default: gate_grey.yaml, 20 Pa) and tags the run ids with
+it, for lid tests: correlated-k radiation drops the starlight absorbed above the lid.
+
 Writes one run directory per (T_eq, switch) and a list file for g1sweep_job.sh.
 """
 import argparse
@@ -41,6 +44,8 @@ ap.add_argument("--metallicity", type=float, default=100.0)
 ap.add_argument("--start", choices=("lid", "mix"), default="lid")
 ap.add_argument("--nlev", type=int, default=160)
 ap.add_argument("--nday", type=int, default=36_500)
+ap.add_argument("--p-top", type=float, default=None, help="model lid in Pa (default from gate_grey.yaml)")
+ap.add_argument("--switch", nargs="+", choices=("on", "off"), default=["on", "off"])
 ap.add_argument("--name", default=None, help="list-file name (default from the options)")
 a = ap.parse_args()
 
@@ -49,6 +54,9 @@ d = {k: (type(getattr(RunSpec(), k))(v) if type(getattr(RunSpec(), k)) in (int, 
          and not isinstance(v, bool) else v)
      for k, v in cfg["defaults"].items()}
 d.update(kappa_pexp=PEXP, corrkdir=TABLE, nlev=a.nlev, tint=a.tint)
+top = "" if a.p_top is None or a.p_top == d["p_top"] else f"_top{a.p_top:g}"
+if top:
+    d.update(p_top=a.p_top)
 base = RunSpec(planet=Planet(**cfg["planet"]), star=Star(**cfg["star"]),
                teq=a.teq[0], metallicity=a.metallicity, **d)
 
@@ -57,11 +65,13 @@ corrk = pcm / "datagcm/corrk_data"
 write_power_law_dir(corrk / "null_H2He_20x25", corrk / TABLE, base.bands,
                     base.kappa_ir, base.kappa_vi, PEXP, base.mugaz_ref)
 
-name = a.name or f"sweep_t{a.tint:.0f}_{a.start}_L{a.nlev}_Z{a.metallicity:.0f}"
+name = a.name or f"sweep_t{a.tint:.0f}_{a.start}_L{a.nlev}{top}_Z{a.metallicity:.0f}"
 ids = []
 for teq in a.teq:
     for sw, inh in (("on", True), ("off", False)):
-        tag = f"t{a.tint:.0f}{sw}_{a.start}_L{a.nlev}"
+        if sw not in a.switch:
+            continue
+        tag = f"t{a.tint:.0f}{sw}_{a.start}_L{a.nlev}{top}"
         spec = replace(base, teq=teq, inhibition=inh, virtual_theta=inh, init_inhibition=(a.start == "lid"),
                        notes=f"{name}: T_eq {teq:g}, switch {sw}, start column {a.start}")
         rid = run_id(teq, a.metallicity, tag) + "_1d"
