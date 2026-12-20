@@ -229,13 +229,26 @@ def column(x0, layered):
         a(f'<rect x="{x0}" y="860" width="700" height="62" fill="#2e2a5c" opacity="0.38"/>')
         for y in range(866, 920, 8):
             wavy(y, x0, x0 + 700, amp=1.5, k=0.02, phase=y, op=0.3, width=1.2)
-    # convection in the deep: a tall loop when mixed, a short one under a layer
-    lo = 930 if layered else 860
-    for cx in (x0 + 160, x0 + 520):
-        h = (1005 - lo) / 2
-        a(f'<path d="M{cx - 40},{lo + h} a40,{h} 0 1 1 80,0 a40,{h} 0 1 1 -80,0" fill="none" '
-          'stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-dasharray="10 8">')
+    # convection: tall cells that cross the cloud deck when mixed; under a layer, short
+    # cells below it and a separate cell above it, with nothing carried across
+    tag = "B" if layered else "A"
+    if layered:
+        cells = [(x0 + 130, 930, 1008, 55, ("nh3", "co", "nh3"), 5.5),
+                 (x0 + 345, 930, 1008, 55, ("nh3", "nh3", "co"), 6.0),
+                 (x0 + 560, 930, 1008, 55, ("co", "nh3", "nh3"), 5.2),
+                 (x0 + 300, 748, 850, 70, ("co", "ch4", "co"), 7.0)]
+    else:
+        cells = [(x0 + 170, 752, 1008, 62, ("nh3", "co", "nh3", "nh3"), 9.0),
+                 (x0 + 500, 752, 1008, 62, ("nh3", "nh3", "co", "nh3"), 9.5)]
+    for k, (cx, top, bot, rx, riders, dur) in enumerate(cells):
+        h = (bot - top) / 2
+        pid = f"cell{tag}{k}"
+        a(f'<path id="{pid}" d="M{cx - rx},{top + h} a{rx},{h} 0 1 1 {2 * rx},0 a{rx},{h} 0 1 1 {-2 * rx},0" '
+          'fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">')
         a('<animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>')
+        for j, kind in enumerate(riders):
+            a(f'<g><use href="#{kind}"/><animateMotion dur="{dur}s" begin="-{dur * j / len(riders):.2f}s" '
+              f'repeatCount="indefinite"><mpath href="#{pid}"/></animateMotion></g>')
     # ultraviolet from the host star, pulsing
     for i, (dx, dy) in enumerate(((-150, 70), (-80, 95), (-10, 80))):
         sx, sy = x0 + 668, 742
@@ -255,27 +268,25 @@ def column(x0, layered):
     a(f'<circle cx="{x0 + 692}" cy="726" r="20" fill="#d9694a"/>')
     text(x0 + 684, 790, "UV", size=26, fill="#8a4fd0", anchor="end")
     # ammonia and carbon monoxide
-    deep = [(x0 + 70, 960), (x0 + 250, 985), (x0 + 330, 945), (x0 + 430, 995), (x0 + 610, 965), (x0 + 660, 1000)]
+    deep = [(x0 + 250, 990), (x0 + 440, 1000), (x0 + 665, 975)]
     for x, y in deep:
         mol("nh3", x, y)
-    for x, y in ((x0 + 120, 1000), (x0 + 390, 970), (x0 + 560, 990)):
+    for x, y in ((x0 + 40, 990),):
         mol("co", x, y)
     if layered:
         for x, y in ((x0 + 90, 770), (x0 + 230, 745), (x0 + 330, 790), (x0 + 470, 760)):
             mol("co", x, y)
         mol("ch4", x0 + 160, 790, 0.9)
-        for x, b in ((x0 + 200, 0.3), (x0 + 450, 1.8)):
-            riser("nh3", x, 1005, 885, 4.5, b, fade_at=0.75)
+        # a rare molecule that creeps into the layer, and is lost there
+        riser("nh3", x0 + 470, 935, 868, 14.0, 0.0, fade_at=0.6)
     else:
-        for x, y in ((x0 + 120, 780), (x0 + 270, 760), (x0 + 380, 795), (x0 + 200, 890), (x0 + 480, 900),
-                     (x0 + 600, 880), (x0 + 340, 875)):
+        for x, y in ((x0 + 330, 785), (x0 + 610, 900), (x0 + 330, 900)):
             mol("nh3", x, y)
         for x, y in ((x0 + 470, 790), (x0 + 60, 900)):
             mol("co", x, y)
         mol("ch4", x0 + 200, 740, 0.9)
         a(f'<use href="#frag" transform="translate({x0 + 430},{748})"/>')
-        for x, b in ((x0 + 250, 0.0), (x0 + 540, 2.2)):
-            riser("nh3", x, 1005, 755, 6.0, b, fade_at=0.85)
+
     a(f'<rect x="{x0}" y="720" width="700" height="300" filter="url(#grain)"/>')
     a('</g>')
     text(x0 + 24, 832, "cloud deck", size=24, halo="#ffffff", weight=400, italic=True)

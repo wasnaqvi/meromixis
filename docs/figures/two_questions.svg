@@ -354,10 +354,18 @@
 <polyline points="60,952.8 80,952.5 100,952.1 120,951.6 140,951.2 160,950.7 180,950.2 200,949.8 220,949.3 240,948.8 260,948.4 280,947.9 300,947.6 320,947.2 340,946.9 360,946.6 380,946.4 400,946.2 420,946.1 440,946.0 460,946.0 480,946.1 500,946.2 520,946.3 540,946.5 560,946.8 580,947.1 600,947.5 620,947.9 640,948.3 660,948.7 680,949.2 700,949.7 720,950.1 740,950.6 760,951.1" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2.2"/>
 <polyline points="60,989.1 80,988.7 100,988.2 120,987.8 140,987.4 160,987.1 180,986.8 200,986.5 220,986.3 240,986.1 260,986.0 280,986.0 300,986.0 320,986.1 340,986.2 360,986.4 380,986.6 400,986.9 420,987.2 440,987.6 460,988.0 480,988.4 500,988.9 520,989.4 540,989.8 560,990.3 580,990.8 600,991.2 620,991.7 640,992.1 660,992.5 680,992.9 700,993.2 720,993.4 740,993.7 760,993.8" fill="none" stroke="#ffffff" stroke-opacity="0.18" stroke-width="2.2"/>
 <polygon points="60,815.4 80,811.7 100,808.2 120,807.0 140,808.8 160,812.6 180,816.0 200,816.9 220,814.9 240,811.1 260,807.9 280,807.1 300,809.3 320,813.2 340,816.3 360,816.8 380,814.4 400,810.6 420,807.6 440,807.3 460,809.8 480,813.7 500,816.6 520,816.6 540,813.9 560,810.0 580,807.3 600,807.5 620,810.4 640,814.3 660,816.8 680,816.4 700,813.4 720,809.5 740,807.1 760,807.8 760,846.8 740,843.5 720,838.8 700,837.0 680,839.9 660,844.6 640,847.0 620,844.8 600,840.0 580,837.1 560,838.7 540,843.4 520,846.8 500,845.8 480,841.3 460,837.5 440,837.8 420,842.0 400,846.2 380,846.6 360,842.7 340,838.2 320,837.2 300,840.6 280,845.3 260,847.0 240,844.1 220,839.3 200,837.0 180,839.3 160,844.1 140,846.9 120,845.3 100,840.6 80,837.2 60,838.2" fill="#ffffff" filter="url(#soft)"/>
-<path d="M180,932.5 a40,72.5 0 1 1 80,0 a40,72.5 0 1 1 -80,0" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-dasharray="10 8">
+<path id="cellA0" d="M168,880.0 a62,128.0 0 1 1 124,0 a62,128.0 0 1 1 -124,0" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">
 <animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>
-<path d="M540,932.5 a40,72.5 0 1 1 80,0 a40,72.5 0 1 1 -80,0" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-dasharray="10 8">
+<g><use href="#nh3"/><animateMotion dur="9.0s" begin="-0.00s" repeatCount="indefinite"><mpath href="#cellA0"/></animateMotion></g>
+<g><use href="#co"/><animateMotion dur="9.0s" begin="-2.25s" repeatCount="indefinite"><mpath href="#cellA0"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="9.0s" begin="-4.50s" repeatCount="indefinite"><mpath href="#cellA0"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="9.0s" begin="-6.75s" repeatCount="indefinite"><mpath href="#cellA0"/></animateMotion></g>
+<path id="cellA1" d="M498,880.0 a62,128.0 0 1 1 124,0 a62,128.0 0 1 1 -124,0" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">
 <animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>
+<g><use href="#nh3"/><animateMotion dur="9.5s" begin="-0.00s" repeatCount="indefinite"><mpath href="#cellA1"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="9.5s" begin="-2.38s" repeatCount="indefinite"><mpath href="#cellA1"/></animateMotion></g>
+<g><use href="#co"/><animateMotion dur="9.5s" begin="-4.75s" repeatCount="indefinite"><mpath href="#cellA1"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="9.5s" begin="-7.12s" repeatCount="indefinite"><mpath href="#cellA1"/></animateMotion></g>
 <polyline points="728.0,742.0 694.6,745.0 664.7,762.6 630.1,760.8 600.2,778.4 565.6,776.5 535.7,794.1 501.1,792.3 470.0,805.0" fill="none" stroke="#8a4fd0" stroke-width="2.4" stroke-linejoin="round">
 <animate attributeName="opacity" values="0.25;1;0.25" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></polyline>
 <polyline points="728.0,742.0 702.4,748.5 683.1,768.5 655.4,770.5 636.1,790.5 608.4,792.5 589.1,812.5 561.4,814.5 540.0,830.0" fill="none" stroke="#8a4fd0" stroke-width="2.4" stroke-linejoin="round">
@@ -367,93 +375,47 @@
 <circle cx="752" cy="726" r="30" fill="#e07a5a" opacity="0.6" filter="url(#soft)"/>
 <circle cx="752" cy="726" r="20" fill="#d9694a"/>
 <text x="744" y="790" font-size="26" font-weight="700" fill="#8a4fd0" text-anchor="end">UV</text>
-<g transform="translate(130,960) scale(1.0)"><g>
+<g transform="translate(310,990) scale(1.0)"><g>
 <use href="#nh3"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;0.2,-2.6;0,0" dur="8.9s" begin="-2.9s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(310,985) scale(1.0)"><g>
+<g transform="translate(500,1000) scale(1.0)"><g>
 <use href="#nh3"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;2.1,-4.0;0,0" dur="8.6s" begin="-0.7s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(390,945) scale(1.0)"><g>
+<g transform="translate(725,975) scale(1.0)"><g>
 <use href="#nh3"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;0.3,-2.7;0,0" dur="6.8s" begin="-3.3s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(490,995) scale(1.0)"><g>
-<use href="#nh3"/>
+<g transform="translate(100,990) scale(1.0)"><g>
+<use href="#co"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;1.9,-4.8;0,0" dur="5.1s" begin="-4.1s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(670,965) scale(1.0)"><g>
+<g transform="translate(390,785) scale(1.0)"><g>
 <use href="#nh3"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;-1.0,-2.6;0,0" dur="5.7s" begin="-0.8s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(720,1000) scale(1.0)"><g>
+<g transform="translate(670,900) scale(1.0)"><g>
 <use href="#nh3"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;0.1,-2.8;0,0" dur="5.6s" begin="-4.7s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(180,1000) scale(1.0)"><g>
-<use href="#co"/>
+<g transform="translate(390,900) scale(1.0)"><g>
+<use href="#nh3"/>
 <animateTransform attributeName="transform" type="translate" values="0,0;2.7,-3.5;0,0" dur="7.8s" begin="-7.4s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(450,970) scale(1.0)"><g>
-<use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-1.7,-3.4;0,0" dur="5.3s" begin="-1.6s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(620,990) scale(1.0)"><g>
-<use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.8,-3.4;0,0" dur="7.9s" begin="-6.7s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(180,780) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-1.1,-3.9;0,0" dur="7.2s" begin="-6.1s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(330,760) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-1.8,-2.4;0,0" dur="8.6s" begin="-8.3s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(440,795) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.4,-4.4;0,0" dur="7.1s" begin="-3.8s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(260,890) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.6,-4.9;0,0" dur="7.0s" begin="-6.8s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(540,900) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-0.6,-2.6;0,0" dur="7.1s" begin="-4.0s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(660,880) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;1.1,-4.8;0,0" dur="7.0s" begin="-3.8s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(400,875) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;2.7,-2.2;0,0" dur="6.7s" begin="-1.8s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(530,790) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-2.2,-3.7;0,0" dur="6.9s" begin="-5.6s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-1.7,-3.4;0,0" dur="5.3s" begin="-1.6s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(120,900) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-0.1,-4.0;0,0" dur="8.6s" begin="-1.6s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0.8,-3.4;0,0" dur="7.9s" begin="-6.7s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(260,740) scale(0.9)"><g>
 <use href="#ch4"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;2.6,-4.6;0,0" dur="7.5s" begin="-5.8s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-1.1,-3.9;0,0" dur="7.2s" begin="-6.1s" repeatCount="indefinite"/>
 </g></g>
 <use href="#frag" transform="translate(490,748)"/>
-<g transform="translate(310,880)">
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="310,1005;310,755" dur="6.0s" begin="0.0s" repeatCount="indefinite"/>
-<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.85;1" dur="6.0s" begin="0.0s" repeatCount="indefinite"/>
-</g>
-<g transform="translate(600,880)">
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="600,1005;600,755" dur="6.0s" begin="2.2s" repeatCount="indefinite"/>
-<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.85;1" dur="6.0s" begin="2.2s" repeatCount="indefinite"/>
-</g>
 <rect x="60" y="720" width="700" height="300" filter="url(#grain)"/>
 </g>
 <text x="84" y="832" font-size="24" font-weight="400" fill="#1f3561" text-anchor="start" font-style="italic" stroke="#ffffff" stroke-width="6" stroke-linejoin="round" paint-order="stroke">cloud deck</text>
@@ -472,10 +434,26 @@
 <polyline points="840,897.2 860,896.7 880,896.5 900,896.5 920,896.8 940,897.2 960,897.8 980,898.4 1000,898.9 1020,899.3 1040,899.5 1060,899.4 1080,899.2 1100,898.7 1120,898.1 1140,897.5 1160,897.0 1180,896.7 1200,896.5 1220,896.6 1240,896.9 1260,897.4 1280,898.0 1300,898.5 1320,899.0 1340,899.4 1360,899.5 1380,899.4 1400,899.0 1420,898.5 1440,898.0 1460,897.4 1480,896.9 1500,896.6 1520,896.5 1540,896.7" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.2"/>
 <polyline points="840,904.9 860,905.4 880,906.0 900,906.5 920,907.0 940,907.4 960,907.5 980,907.4 1000,907.0 1020,906.5 1040,906.0 1060,905.4 1080,904.9 1100,904.6 1120,904.5 1140,904.7 1160,905.0 1180,905.5 1200,906.1 1220,906.7 1240,907.2 1260,907.4 1280,907.5 1300,907.3 1320,906.9 1340,906.4 1360,905.8 1380,905.2 1400,904.8 1420,904.5 1440,904.5 1460,904.7 1480,905.2 1500,905.7 1520,906.3 1540,906.9" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.2"/>
 <polyline points="840,915.2 860,915.4 880,915.5 900,915.3 920,914.9 940,914.4 960,913.8 980,913.2 1000,912.8 1020,912.5 1040,912.5 1060,912.7 1080,913.2 1100,913.7 1120,914.3 1140,914.9 1160,915.3 1180,915.5 1200,915.5 1220,915.2 1240,914.8 1260,914.2 1280,913.6 1300,913.1 1320,912.7 1340,912.5 1360,912.6 1380,912.8 1400,913.3 1420,913.9 1440,914.5 1460,915.0 1480,915.4 1500,915.5 1520,915.4 1540,915.1" fill="none" stroke="#ffffff" stroke-opacity="0.3" stroke-width="1.2"/>
-<path d="M960,967.5 a40,37.5 0 1 1 80,0 a40,37.5 0 1 1 -80,0" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-dasharray="10 8">
+<path id="cellB0" d="M915,969.0 a55,39.0 0 1 1 110,0 a55,39.0 0 1 1 -110,0" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">
 <animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>
-<path d="M1320,967.5 a40,37.5 0 1 1 80,0 a40,37.5 0 1 1 -80,0" fill="none" stroke="#ffffff" stroke-opacity="0.45" stroke-width="2.4" stroke-dasharray="10 8">
+<g><use href="#nh3"/><animateMotion dur="5.5s" begin="-0.00s" repeatCount="indefinite"><mpath href="#cellB0"/></animateMotion></g>
+<g><use href="#co"/><animateMotion dur="5.5s" begin="-1.83s" repeatCount="indefinite"><mpath href="#cellB0"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="5.5s" begin="-3.67s" repeatCount="indefinite"><mpath href="#cellB0"/></animateMotion></g>
+<path id="cellB1" d="M1130,969.0 a55,39.0 0 1 1 110,0 a55,39.0 0 1 1 -110,0" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">
 <animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>
+<g><use href="#nh3"/><animateMotion dur="6.0s" begin="-0.00s" repeatCount="indefinite"><mpath href="#cellB1"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="6.0s" begin="-2.00s" repeatCount="indefinite"><mpath href="#cellB1"/></animateMotion></g>
+<g><use href="#co"/><animateMotion dur="6.0s" begin="-4.00s" repeatCount="indefinite"><mpath href="#cellB1"/></animateMotion></g>
+<path id="cellB2" d="M1345,969.0 a55,39.0 0 1 1 110,0 a55,39.0 0 1 1 -110,0" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">
+<animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>
+<g><use href="#co"/><animateMotion dur="5.2s" begin="-0.00s" repeatCount="indefinite"><mpath href="#cellB2"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="5.2s" begin="-1.73s" repeatCount="indefinite"><mpath href="#cellB2"/></animateMotion></g>
+<g><use href="#nh3"/><animateMotion dur="5.2s" begin="-3.47s" repeatCount="indefinite"><mpath href="#cellB2"/></animateMotion></g>
+<path id="cellB3" d="M1070,799.0 a70,51.0 0 1 1 140,0 a70,51.0 0 1 1 -140,0" fill="none" stroke="#ffffff" stroke-opacity="0.4" stroke-width="2.4" stroke-dasharray="10 8">
+<animate attributeName="stroke-dashoffset" values="0;-36" dur="1.6s" repeatCount="indefinite"/></path>
+<g><use href="#co"/><animateMotion dur="7.0s" begin="-0.00s" repeatCount="indefinite"><mpath href="#cellB3"/></animateMotion></g>
+<g><use href="#ch4"/><animateMotion dur="7.0s" begin="-2.33s" repeatCount="indefinite"><mpath href="#cellB3"/></animateMotion></g>
+<g><use href="#co"/><animateMotion dur="7.0s" begin="-4.67s" repeatCount="indefinite"><mpath href="#cellB3"/></animateMotion></g>
 <polyline points="1508.0,742.0 1474.6,745.0 1444.7,762.6 1410.1,760.8 1380.2,778.4 1345.6,776.5 1315.7,794.1 1281.1,792.3 1250.0,805.0" fill="none" stroke="#8a4fd0" stroke-width="2.4" stroke-linejoin="round">
 <animate attributeName="opacity" values="0.25;1;0.25" dur="2.4s" begin="0.0s" repeatCount="indefinite"/></polyline>
 <polyline points="1508.0,742.0 1482.4,748.5 1463.1,768.5 1435.4,770.5 1416.1,790.5 1388.4,792.5 1369.1,812.5 1341.4,814.5 1320.0,830.0" fill="none" stroke="#8a4fd0" stroke-width="2.4" stroke-linejoin="round">
@@ -485,71 +463,46 @@
 <circle cx="1532" cy="726" r="30" fill="#e07a5a" opacity="0.6" filter="url(#soft)"/>
 <circle cx="1532" cy="726" r="20" fill="#d9694a"/>
 <text x="1524" y="790" font-size="26" font-weight="700" fill="#8a4fd0" text-anchor="end">UV</text>
-<g transform="translate(910,960) scale(1.0)"><g>
+<g transform="translate(1090,990) scale(1.0)"><g>
 <use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-1.8,-4.3;0,0" dur="5.1s" begin="-3.5s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-1.8,-2.4;0,0" dur="8.6s" begin="-8.3s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(1090,985) scale(1.0)"><g>
+<g transform="translate(1280,1000) scale(1.0)"><g>
 <use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-0.9,-3.1;0,0" dur="6.3s" begin="-0.7s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0.4,-4.4;0,0" dur="7.1s" begin="-3.8s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(1170,945) scale(1.0)"><g>
+<g transform="translate(1505,975) scale(1.0)"><g>
 <use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-2.3,-3.5;0,0" dur="7.9s" begin="-2.0s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;0.6,-4.9;0,0" dur="7.0s" begin="-6.8s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(1270,995) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.2,-3.7;0,0" dur="5.8s" begin="-2.2s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(1450,965) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.2,-4.5;0,0" dur="6.7s" begin="-1.4s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(1500,1000) scale(1.0)"><g>
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.8,-3.4;0,0" dur="7.5s" begin="-6.4s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(960,1000) scale(1.0)"><g>
+<g transform="translate(880,990) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;2.1,-4.3;0,0" dur="7.4s" begin="-5.5s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(1230,970) scale(1.0)"><g>
-<use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;2.4,-4.1;0,0" dur="8.2s" begin="-2.6s" repeatCount="indefinite"/>
-</g></g>
-<g transform="translate(1400,990) scale(1.0)"><g>
-<use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-1.7,-2.0;0,0" dur="8.7s" begin="-7.7s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-0.6,-2.6;0,0" dur="7.1s" begin="-4.0s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(930,770) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-1.6,-2.8;0,0" dur="5.5s" begin="-1.4s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;1.1,-4.8;0,0" dur="7.0s" begin="-3.8s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(1070,745) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;2.0,-3.7;0,0" dur="5.4s" begin="-4.3s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;2.7,-2.2;0,0" dur="6.7s" begin="-1.8s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(1170,790) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;-0.6,-2.9;0,0" dur="5.5s" begin="-0.1s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-2.2,-3.7;0,0" dur="6.9s" begin="-5.6s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(1310,760) scale(1.0)"><g>
 <use href="#co"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;1.1,-2.3;0,0" dur="5.8s" begin="-5.6s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;-0.1,-4.0;0,0" dur="8.6s" begin="-1.6s" repeatCount="indefinite"/>
 </g></g>
 <g transform="translate(1000,790) scale(0.9)"><g>
 <use href="#ch4"/>
-<animateTransform attributeName="transform" type="translate" values="0,0;0.0,-2.7;0,0" dur="5.5s" begin="-2.7s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="0,0;2.6,-4.6;0,0" dur="7.5s" begin="-5.8s" repeatCount="indefinite"/>
 </g></g>
-<g transform="translate(1040,945)">
+<g transform="translate(1310,902)">
 <use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="1040,1005;1040,885" dur="4.5s" begin="0.3s" repeatCount="indefinite"/>
-<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.75;1" dur="4.5s" begin="0.3s" repeatCount="indefinite"/>
-</g>
-<g transform="translate(1290,945)">
-<use href="#nh3"/>
-<animateTransform attributeName="transform" type="translate" values="1290,1005;1290,885" dur="4.5s" begin="1.8s" repeatCount="indefinite"/>
-<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.75;1" dur="4.5s" begin="1.8s" repeatCount="indefinite"/>
+<animateTransform attributeName="transform" type="translate" values="1310,935;1310,868" dur="14.0s" begin="0.0s" repeatCount="indefinite"/>
+<animate attributeName="opacity" values="0;1;1;0" keyTimes="0;0.12;0.6;1" dur="14.0s" begin="0.0s" repeatCount="indefinite"/>
 </g>
 <rect x="840" y="720" width="700" height="300" filter="url(#grain)"/>
 </g>
