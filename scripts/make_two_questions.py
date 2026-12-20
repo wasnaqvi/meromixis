@@ -128,6 +128,28 @@ def riser(kind, x, y0, y1, dur, begin, fade_at=0.8, pop=False):
     a('</g>')
 
 
+def breakup(x, y0, y1, dur, begin):
+    """Ammonia carried up into the ultraviolet, split into N and H, and lost out the top."""
+    t = f'dur="{dur}s" begin="{begin}s" repeatCount="indefinite"'
+    a('<g>')
+    a('<use href="#nh3"/>')
+    a(f'<animateTransform attributeName="transform" type="translate" values="{x},{y0};{x},{y1};{x},{y1}" '
+      f'keyTimes="0;0.45;1" {t}/>')
+    a(f'<animate attributeName="opacity" values="0;1;1;0;0" keyTimes="0;0.1;0.45;0.47;1" {t}/>')
+    a('</g>')
+    # a brief flash where the bond breaks
+    a(f'<circle cx="{x}" cy="{y1}" r="16" fill="#e8d4ff" opacity="0">')
+    a(f'<animate attributeName="opacity" values="0;0;0.9;0;0" keyTimes="0;0.44;0.47;0.56;1" {t}/>')
+    a(f'<animate attributeName="r" values="6;6;20;26;26" keyTimes="0;0.44;0.5;0.56;1" {t}/></circle>')
+    # the pieces fly apart and drift up and out of the column
+    for r, fill, stroke, (dx, dy) in ((6.5, "#6b58b0", "#ffffff", (-14, -70)), (4, "#ffffff", "#5a479a", (22, -95)),
+                                      (4, "#ffffff", "#5a479a", (34, -40)), (4, "#ffffff", "#5a479a", (-34, -105))):
+        a(f'<circle r="{r}" fill="{fill}" stroke="{stroke}" stroke-width="1.5" opacity="0">')
+        a(f'<animateTransform attributeName="transform" type="translate" '
+          f'values="{x},{y1};{x},{y1};{x + dx},{y1 + dy}" keyTimes="0;0.47;1" {t}/>')
+        a(f'<animate attributeName="opacity" values="0;0;1;0" keyTimes="0;0.46;0.5;1" {t}/></circle>')
+
+
 def wavy(y, x0, x1, amp=7, k=0.006, phase=0.0, color="#ffffff", op=0.22, width=2.2):
     pts = []
     for x in range(int(x0), int(x1) + 1, 20):
@@ -285,7 +307,8 @@ def column(x0, layered):
         for x, y in ((x0 + 470, 790), (x0 + 60, 900)):
             mol("co", x, y)
         mol("ch4", x0 + 200, 740, 0.9)
-        a(f'<use href="#frag" transform="translate({x0 + 430},{748})"/>')
+        for x, b in ((x0 + 250, 0.0), (x0 + 430, 2.3), (x0 + 560, 4.1)):
+            breakup(x, 830, 760, 6.0, b)
 
     a(f'<rect x="{x0}" y="720" width="700" height="300" filter="url(#grain)"/>')
     a('</g>')
