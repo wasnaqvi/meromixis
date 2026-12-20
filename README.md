@@ -7,6 +7,11 @@ dioxide that had been building in its deep water for years. The gas was heavier 
 air. It flowed down the valleys below the lake and killed about 1,700 people as they
 slept.
 
+![Lake Nyos after the 1986 eruption, its water stained reddish-brown by iron brought up from the deep.](docs/figures/lake_nyos_1986.jpg)
+
+*Lake Nyos in 1986, after the eruption. Photograph by Jack Lockwood, U.S. Geological
+Survey (public domain).*
+
 Nyos could hold that much gas because it is meromictic: its water does not mix from top
 to bottom. A light surface layer rests on a dense deep one, and the thin boundary
 between them lets almost nothing through. Whatever enters the deep layer stays there,
@@ -84,6 +89,8 @@ of them.
    hydrogen envelope would then look like a planet with a shallow surface. Carbon
    monoxide breaks the tie: a hot interior makes more of it, and nothing above the layer
    destroys it.
+
+![Top: a cross-section of a sub-Neptune atmosphere from cool to warm. A white cloud deck marks the cold trap; it rains below it where the planet is cool, and the deck thins and lets water into the upper atmosphere as the planet warms, from K2-18 b (no water seen) to TOI-270 d (water seen). Bottom: two columns of the same planet. Mixed to the top, ammonia rises into the ultraviolet light; with a stable layer beneath the clouds, ammonia stays below while carbon monoxide is still seen above.](docs/figures/two_questions.svg)
 
 ## What the models have told us so far
 
