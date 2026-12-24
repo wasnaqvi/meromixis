@@ -25,7 +25,8 @@ planet:
   semi_major_axis_au: 0.1429
 
 # Observed M2.5V star GJ 176 (MUSCLES; PHOENIX beyond 0.57 um).  Runs before Dec 2026 used
-# {teff: 3457.0, model: blackbody}: put that back to extend or twin them.
+# {teff: 3457.0, model: blackbody}: to twin one, put that back and
+# set h2o_row: liquid under defaults.  Extending one needs no change here.
 star: {teff: 3632.0, model: file, spectrum_file: gj176_muscles_v22.txt}
 
 fiducial: {teq: 265, metallicity: 100}

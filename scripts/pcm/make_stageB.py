@@ -65,7 +65,7 @@ out = Path("/scratch/" + os.environ.get("USER", "wasi") + "/pcm/runs")
 for teq in a.teq:
     col = solve_column(ColumnParams(teq=teq, metallicity=a.metallicity, tint=a.tint, gravity=base.planet.gravity,
                                     kappa_th=base.kappa_ir, gamma_v=base.kappa_vi / base.kappa_ir,
-                                    kappa_pexp=PEXP, inhibition=True, saturation=pcm_saturation(), p_bot=1.0e8))
+                                    kappa_pexp=PEXP, inhibition=True, saturation=pcm_saturation(base.h2o_row), p_bot=1.0e8))
     lid = col.p[col.regime == INHIBITED]
     if not len(lid):
         raise SystemExit(f"T_eq {teq:g}: the start column has no stable layer")

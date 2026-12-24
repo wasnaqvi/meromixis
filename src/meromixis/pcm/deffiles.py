@@ -738,10 +738,15 @@ def manifest(s: RunSpec) -> dict:
 
 
 def write_run_dir(s: RunSpec, root, account: str = "def-ncowan") -> Path:
-    """Create ``root/<run_id>/`` with every input file.  Existing files are overwritten."""
+    """Create ``root/<run_id>/`` with every input file.  Existing files are overwritten, except
+    those of a run built for the other water row, which would switch curves part-way."""
     from .. import __version__
 
     d = Path(root) / s.run_id
+    if s.water_scheme == "generic" and (d / "manifest.json").is_file():
+        was = json.loads((d / "manifest.json").read_text()).get("h2o_row", "liquid")
+        if was != s.h2o_row:
+            raise FileExistsError(f"{d} is a run on the {was} H2O row, not {s.h2o_row}: use another run id")
     d.mkdir(parents=True, exist_ok=True)
     files = {
         "callphys.def": comments_on_own_lines(render_callphys(s)),

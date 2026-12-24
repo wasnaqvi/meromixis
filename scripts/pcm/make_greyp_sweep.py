@@ -71,13 +71,14 @@ corrk = pcm / "datagcm/corrk_data"
 write_power_law_dir(corrk / "null_H2He_20x25", corrk / TABLE, base.bands,
                     base.kappa_ir, base.kappa_vi, PEXP, base.mugaz_ref)
 
-name = a.name or f"sweep_t{a.tint:.0f}_{a.start}_L{a.nlev}{top}_Z{a.metallicity:.0f}"
+row = "" if base.h2o_row == "liquid" else "_ice"  # runs before Dec 2026 (liquid row) hold the bare ids
+name = a.name or f"sweep_t{a.tint:.0f}_{a.start}_L{a.nlev}{row}{top}_Z{a.metallicity:.0f}"
 ids = []
 for teq in a.teq:
     for sw, inh in (("on", True), ("off", False)):
         if sw not in a.switch:
             continue
-        tag = f"t{a.tint:.0f}{sw}_{a.start}_L{a.nlev}{top}"
+        tag = f"t{a.tint:.0f}{sw}_{a.start}_L{a.nlev}{row}{top}"
         spec = replace(base, teq=teq, inhibition=inh, virtual_theta=inh, init_inhibition=(a.start == "lid"),
                        notes=f"{name}: T_eq {teq:g}, switch {sw}, start column {a.start}")
         rid = run_id(teq, a.metallicity, tag) + "_1d"

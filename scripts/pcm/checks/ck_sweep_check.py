@@ -45,8 +45,11 @@ YEAR = 365.0  # days
 
 
 def describe(rid: str) -> tuple[float, str, str, float]:
-    """T_eq, inhibition switch, radiation and lid (Pa) from an id like T265_Z100_t90on_lid_L160_top2_ckfill_1d."""
-    m = re.match(r"T(\d+)_Z\d+_t\d+(on|off)_.*?(?:_top([\d.]+))?(?:_ck(fill|none))?_1d$", rid)
+    """T_eq, inhibition switch, radiation and lid (Pa) from an id like T265_Z100_t90on_lid_L160_top2_ckfill_1d.
+
+    A trailing tag from make_ck_extend.py (_x300, _tp2000) is allowed and ignored.
+    """
+    m = re.match(r"T(\d+)_Z\d+_t\d+(on|off)_.*?(?:_top([\d.]+))?(?:_ck(fill|none))?(?:_[a-z]+\d+)?_1d$", rid)
     if not m:
         raise SystemExit(f"cannot parse run id {rid}")
     return float(m.group(1)), m.group(2), m.group(4) or "grey", float(m.group(3) or 20.0)
