@@ -41,6 +41,25 @@ def test_inhibition_makes_a_lid_and_a_hotter_interior(fiducial):
     assert again.p_base == pytest.approx(layer.p_base) and again.thickness == pytest.approx(layer.thickness)
 
 
+@pytest.mark.parametrize("teq", [265.0, 275.0, 285.0])
+def test_layer_stops_at_the_cold_trap(teq):
+    """Well-mixed vapour above the trap has no mu gradient, even where q > q_cri."""
+    from meromixis.barrier import layer_mask
+    from meromixis.inhibition import q_crit
+
+    col = solve_column(ColumnParams(teq=teq, tint=90.0))
+    layer, ct = col.stable_layer, col.cold_trap
+    assert col.q[0] > q_crit(ct.T, col.comp)  # the case that ran away to the model top
+    assert layer.exists and layer.p_top >= ct.p * (1 - 1e-9)
+    assert not layer_mask(col)[col.p < ct.p * (1 - 1e-9)].any()
+
+
+def test_visible_water_and_a_layer_coexist():
+    """A layer needs condensation somewhere, not a dry upper atmosphere."""
+    col = solve_column(ColumnParams(teq=275.0, tint=90.0))
+    assert col.stable_layer.exists and col.cold_trap.x > 0.01
+
+
 def test_no_lid_below_critical_metallicity():
     col = solve_column(ColumnParams(metallicity=3.0, teq=230.0))
     assert col.cold_trap.exists and not col.stable_layer.exists

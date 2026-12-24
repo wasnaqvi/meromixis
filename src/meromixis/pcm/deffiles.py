@@ -37,6 +37,17 @@ class Planet:
     mass_mearth: float = 8.63
     rotation_period_days: float = 32.94  # synchronous: equals the orbital period
     semi_major_axis_au: float = 0.1429
+    insolation: float = 1368.0  # W m-2, substellar, measured (K2-18 b: Benneke et al. 2019, +114 -107)
+
+    def teq_for_albedo(self, albedo: float) -> float:
+        """Forcing label at the planet's measured insolation with ``albedo`` taken off the top.
+
+        K2-18 b: 278.7 K at albedo 0, 254.9 K at 0.3.  The model adds its own (Rayleigh,
+        cloud) reflection to this.
+        """
+        if not 0.0 <= albedo < 1.0:
+            raise ValueError("albedo must be in [0, 1)")
+        return (self.insolation * (1.0 - albedo) / (4.0 * SIGMA_SB)) ** 0.25
 
     @property
     def radius(self) -> float:
@@ -53,16 +64,31 @@ class Planet:
 
 @dataclass(frozen=True)
 class Star:
-    teff: float = 3457.0
-    model: str = "blackbody"  # "blackbody" | "startype" | "file"
+    """The starlight's spectrum; its strength comes from ``RunSpec.teq``.
+
+    Default: the MUSCLES spectrum of the M2.5V dwarf GJ 176, standing in for K2-18 as it
+    does for the UV in :mod:`meromixis.uv`.  Runs before Dec 2026 used a 3457 K blackbody,
+    ``Star(teff=3457.0, model="blackbody")``: 13% less light at 1-2.5 um, and 1.4 times
+    the weight on Rayleigh scattering.
+    """
+
+    teff: float = 3632.0  # of the star whose spectrum is used (GJ 176: 3632 +56 -58 K)
+    model: str = "file"  # "file" | "blackbody" | "startype" (dropped from the PCM in 2025)
     startype: int = 1
-    spectrum_file: str = ""
+    spectrum_file: str = "gj176_muscles_v22.txt"  # in datagcm/stellar_spectra
+
+    @property
+    def spectrum_source(self) -> Path | None:
+        """This package's copy of the spectrum, or None if it does not ship one."""
+        p = Path(__file__).resolve().parents[1] / "data" / self.spectrum_file
+        return p if self.model == "file" and p.is_file() else None
 
 
 @dataclass(frozen=True)
 class RunSpec:
     """One simulation.  ``teq`` is a *label for the forcing*: F = 4 sigma teq^4 (zero albedo,
-    full redistribution).  The model computes its own albedo."""
+    full redistribution).  The model computes its own albedo.  A label below the planet's
+    zero-albedo temperature therefore assumes extra reflection: ``prescribed_albedo``."""
 
     run_id: str = "T300_Z100_fid"
     tier: str = "spine"
@@ -81,6 +107,7 @@ class RunSpec:
     # physics
     water_scheme: str = "generic"  # "generic" (GCS route, has inhibition) | "legacy" | "dry"
     condensable_name: str = "H2O"  # tracer stem for the GCS route; see VERIFY P2
+    h2o_row: str = "icefit"  # row of table_tracers_condensable the run needs (PCM_H2O_ROWS)
     inhibition: bool = True
     # Inhibition switch of the emulator column the run starts from (initial_column);
     # None follows ``inhibition``.  Set it to make on/off twins start identically.
@@ -120,6 +147,12 @@ class RunSpec:
     def stellar_flux(self) -> float:
         """Substellar flux at the planet, W m-2."""
         return 4.0 * SIGMA_SB * self.teq**4
+
+    @property
+    def prescribed_albedo(self) -> float:
+        """Share of the planet's measured insolation this forcing leaves out, before the
+        model's own albedo.  Negative: the run gets more light than the planet."""
+        return 1.0 - self.stellar_flux / self.planet.insolation
 
     @property
     def fat1au(self) -> float:
@@ -178,13 +211,28 @@ class RunSpec:
 # ---- individual files --------------------------------------------------------------------
 
 
-# Water as the PCM sees it: constant-L Clausius-Clapeyron from the H2O row of
+# Water as the PCM sees it: one constant-L Clausius-Clapeyron line, from the H2O row of
 # table_tracers_condensable (experiments/table_tracers_condensable.H2O).
-PCM_H2O = dict(delta_vapH=45038.2, Tref=273.16, Pref=611.657, mass=18.01528)
+#   liquid  L = 2.5e6 J/kg through the triple point: every run up to December 2026.  Over ice
+#           it is too wet, x1.6 at the 232 K cold trap of T_eq 250 K and x2.7 at 200 K.
+#   icefit  the line closest to the real curve (ice, then liquid) over 210-330 K, from the
+#           cold trap to the cloud base: within 19%, and within 4% at 232-245 K.
+PCM_H2O_ROWS = {
+    "liquid": dict(delta_vapH=45038.2, Tref=273.16, Pref=611.657, mass=18.01528),
+    "icefit": dict(delta_vapH=48531.1, Tref=273.16, Pref=515.20, mass=18.01528),
+}
+PCM_H2O = PCM_H2O_ROWS["icefit"]
 
 
-def pcm_saturation():
+def h2o_row_line(row: str = "icefit") -> str:
+    """The line to have in datagcm/table_tracers_condensable."""
+    return "H2O " + " ".join(f"{k}={v}" for k, v in PCM_H2O_ROWS[row].items()) + " metallicity_coeff=0.0"
+
+
+def pcm_saturation(row: str = "icefit"):
     """The PCM's own saturation curve, for start columns the model will find saturated.
+
+    Analyse a finished run on the row it ran with: ``manifest.get("h2o_row", "liquid")``.
 
     The emulator default (Wagner-Pruss, real water) has psat ~20% below constant-L
     Clausius-Clapeyron at 370 K, so a column it calls saturated is RH 0.8-0.99 to the
@@ -192,7 +240,7 @@ def pcm_saturation():
     """
     from ..thermo import Saturation
 
-    h = PCM_H2O
+    h = PCM_H2O_ROWS[row]
     return Saturation("cc", latent_heat=h["delta_vapH"] / (h["mass"] / 1e3), t_ref=h["Tref"], p_ref=h["Pref"])
 
 
@@ -251,10 +299,10 @@ def render_callphys(s: RunSpec) -> str:
     star = {
         "blackbody": f"stelbbody = .true.                 # [wiki]\nstelTbb   = {s.star.teff:.1f}              # [wiki]",
         "startype": f"stelbbody = .false.\nstartype  = {s.star.startype}                       # [r4146]",
-        "file": f"stelbbody = .false.\nstartype  = 0                       # [verify]\nstelspec_file = {s.star.spectrum_file}   # [wiki]",
+        "file": f"stelbbody = .false.\nstelspec_file = {s.star.spectrum_file}   # [wiki] in datadir/stellar_spectra; um, flux per um\ntstellar  = {s.star.teff:.1f}              # [wiki]",
     }[s.star.model]
     lines = f"""# callphys.def generated by meromixis for run {s.run_id}
-# forcing label Teq = {s.teq:g} K  ->  F = {s.stellar_flux:.1f} W m-2 ;  [M/H] = {s.metallicity:g} x solar ;  Tint = {s.tint:g} K
+# forcing label Teq = {s.teq:g} K  ->  F = {s.stellar_flux:.1f} W m-2 (measured {s.planet.insolation:g}: prescribed albedo {s.prescribed_albedo:.2f}) ;  [M/H] = {s.metallicity:g} x solar ;  Tint = {s.tint:g} K
 # provenance tags: [r4146] trunk changeset 4146 / deftank, [wiki] LMD Planets wiki, [verify] check before use
 
 ## Orbit / general options
@@ -495,7 +543,7 @@ def initial_column(s: RunSpec) -> tuple[np.ndarray, np.ndarray, float, np.ndarra
         teq=s.teq, metallicity=s.metallicity, tint=s.tint, gravity=s.planet.gravity,
         kappa_th=s.kappa_ir, gamma_v=s.kappa_vi / s.kappa_ir,
         kappa_pexp=s.kappa_pexp if s.greybody else 1.0, inhibition=init_inh,
-        saturation=pcm_saturation(),
+        saturation=pcm_saturation(s.h2o_row),
         p_bot=max(1.0e8, 1.5 * s.p_bot),
     ))
     p_lay = s.p_bot * 10.0 ** (-pseudo_altitudes(s))  # sigma = exp(-z/H), H = 1/ln 10
@@ -614,6 +662,15 @@ def render_slurm(s: RunSpec, account: str = "def-ncowan", walltime: str = "24:00
         ntasks, cpus_per_task = 1, 1
     else:
         run = f"srun ./{exe} > lrun${{next}} 2>&1"
+    row_check = "" if s.water_scheme != "generic" else (
+        "# the datagcm table is shared: stop if its water row is not the one this run was built for\n"
+        f"grep -E '^H2O[[:space:]]' {s.datadir}/table_tracers_condensable | grep -qF "
+        f"'delta_vapH={PCM_H2O_ROWS[s.h2o_row]['delta_vapH']}' || "
+        "{ echo 'wrong H2O row in table_tracers_condensable (see h2o_row.txt)' >&2; exit 1; }\n")
+    spec = s.star.spectrum_file
+    star_check = "" if s.star.spectrum_source is None else (
+        f"cmp -s {spec} {s.datadir}/stellar_spectra/{spec} || "
+        f"{{ echo 'copy {spec} into {s.datadir}/stellar_spectra first' >&2; exit 1; }}\n")
     return f"""#!/bin/bash
 #SBATCH --account={account}
 #SBATCH --job-name={s.run_id}
@@ -638,7 +695,7 @@ num=$(cat num_run 2>/dev/null || echo 0)
 if [ "$num" -ge "$NUMMAX" ]; then echo "{s.run_id}: all $NUMMAX segments done"; exit 0; fi
 next=$((num + 1))
 
-{run}
+{row_check}{star_check}{run}
 if ! grep -q "Everything is cool" "lrun${{next}}"; then
     echo "{s.run_id}: segment ${{next}} did not finish cleanly; not resubmitting" >&2
     exit 1
@@ -665,6 +722,8 @@ def manifest(s: RunSpec) -> dict:
     d = asdict(s)
     d["derived"] = {
         "stellar_flux_W_m2": s.stellar_flux,
+        "insolation_W_m2": s.planet.insolation,
+        "prescribed_albedo": s.prescribed_albedo,
         "Fat1AU": s.fat1au,
         "intheat_W_m2": s.intheat,
         "gravity": s.planet.gravity,
@@ -693,6 +752,8 @@ def write_run_dir(s: RunSpec, root, account: str = "def-ncowan") -> Path:
         "planet_constants.txt": render_planet_constants(s),
         "job.slurm": render_slurm(s, account=account),
     }
+    if s.water_scheme == "generic":
+        files["h2o_row.txt"] = h2o_row_line(s.h2o_row) + "\n"
     if s.one_d:
         files["rcm1d.def"] = comments_on_own_lines(render_rcm1d(s))
         files["profile"] = render_profile(s)
@@ -722,6 +783,8 @@ def write_run_dir(s: RunSpec, root, account: str = "def-ncowan") -> Path:
         if name.endswith(".def"):
             check_reals(name, text)
         (d / name).write_text(text)
+    if s.star.spectrum_source is not None:  # the job compares it with the shared copy
+        (d / s.star.spectrum_file).write_bytes(s.star.spectrum_source.read_bytes())
     m = manifest(s)
     m["meromixis_version"] = __version__
     (d / "manifest.json").write_text(json.dumps(m, indent=2, default=str) + "\n")

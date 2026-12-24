@@ -9,14 +9,24 @@
 # Format, per the table's own rows: name then key=value pairs.
 #
 # The model's own Psat_generic is psat = Pref*exp(-delta_vapH/R*(1/T - 1/Tref))
-# (generic_cloud_common_h.F90).  The values below make that EXACTLY the emulator's
-# thermo.Saturation("cc"):
-#   delta_vapH = latent_heat * M(H2O) = 2.5e6 J/kg * 0.01801528 kg/mol = 45038.2 J/mol
-#   Tref = 273.16 K, Pref = 611.657 Pa  (water triple point)
-#   mass = 18.01528 g/mol
-# That makes the emulator a like-for-like 1-D baseline for the GCM, which is what
-# VERIFY P3 asks for.  Job C measured the cost of the C-C form against
-# Wagner-Pruss/Murphy-Koop: T* moves by -3.3 K (median, max 5.4 K).
+# (generic_cloud_common_h.F90): one line in ln p against 1/T, with no ice branch.
+#
+# Until December 2026 the row was liquid water through the triple point,
+#   H2O delta_vapH=45038.2 Tref=273.16 Pref=611.657 mass=18.01528 metallicity_coeff=0.0
+# which is too wet over ice: x1.6 at 232 K, x2.7 at 200 K, and the cold trap is ice.
+# KEEP THAT ROW for runs already started with it (they have no h2o_row.txt).
+#
+# The row below ("icefit") is the straight line closest to the real curve, Murphy & Koop
+# ice then Wagner & Pruss liquid, over 210-330 K: cold trap to cloud base.
+#   psat, row / real:  200 K 1.28   215 K 1.15   232 K 1.03   245 K 0.96   273 K 0.84
+#                      300 K 0.99   315 K 1.08   325 K 1.15   355 K 1.39
+#   emulator water above the trap against the real curve: +3% at T_eq 250 K, -5% at 265 K
+#   (liquid row: +61%, +34%); the cloud base moves by < 10% in pressure.
+# At traps colder than ~210 K (albedo above ~0.5 at K2-18 b's insolation) it is 15-30%
+# too wet.  The full cure is an ice branch in Psat_generic, which needs a source patch.
+#
+# meromixis.pcm.deffiles.PCM_H2O_ROWS holds both rows; run directories carry the one they
+# need in h2o_row.txt, and the job scripts stop if the table disagrees.
 #
 # metallicity_coeff = 0: that column only shifts psat for refractory species.
-H2O delta_vapH=45038.2 Tref=273.16 Pref=611.657 mass=18.01528 metallicity_coeff=0.0
+H2O delta_vapH=48531.1 Tref=273.16 Pref=515.2 mass=18.01528 metallicity_coeff=0.0

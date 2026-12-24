@@ -142,7 +142,10 @@ def find_stable_layer(
     """Locate the inhibited layer in a column.
 
     Following Leconte+2017 the layer spans from the cloud base (water reaches its
-    deep value) up to the level where the vapour mass fraction drops below q_cri(T).
+    deep value) up to the level where the vapour mass fraction drops below q_cri(T),
+    or up to the cold trap if that comes first.  Above the trap the vapour is well mixed:
+    no mean-molecular-weight gradient, so nothing there is compositionally stabilised
+    however large q is (the bound ``diagnostics3d.water_gradient`` puts on 3-D output).
     ``x_deep`` defaults to the value at the highest pressure.  ``tol`` is the
     fractional departure from ``x_deep`` that counts as "above cloud base".
     """
@@ -167,6 +170,7 @@ def find_stable_layer(
         )
     sub = np.nonzero(q[i_base:] < qc[i_base:])[0]
     i_top = i_base + (sub[0] if sub.size else len(pb) - 1 - i_base)
+    i_top = min(i_top, int(np.argmin(xb)))  # the cold trap: first level with the least water
     i_top = max(i_top, i_base + 1)
     seg = slice(i_base, i_top + 1)
     z = altitude(pb[seg], tb[seg], xb[seg], comp, gravity)

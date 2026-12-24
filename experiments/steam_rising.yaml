@@ -19,7 +19,7 @@ planet:
   rotation_period_days: 32.94
   semi_major_axis_au: 0.1429
 
-star: {teff: 3457.0, model: blackbody}   # swap for a MUSCLES/PHOENIX spectrum (model: file) for production
+star: {teff: 3632.0, model: file, spectrum_file: gj176_muscles_v22.txt}   # GJ 176 (MUSCLES), stand-in for K2-18
 
 fiducial: {teq: 300, metallicity: 100}
 

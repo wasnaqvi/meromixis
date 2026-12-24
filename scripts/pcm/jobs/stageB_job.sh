@@ -31,6 +31,15 @@ cd "$d" || exit 1
 echo "=== $RUN: $SLURM_NTASKS ranks x $OMP_NUM_THREADS threads, $NLEV levels ==="
 ln -sfn $P/datagcm datagcm
 ln -sfn $P/datagcm datadir
+# The datagcm table is shared, so check its water row is the one this run was built for
+# (h2o_row.txt; runs without one, before Dec 2026, used the liquid row).
+row=$(grep -o 'delta_vapH=[0-9.]*' h2o_row.txt 2>/dev/null || echo delta_vapH=45038.2)
+grep -E '^H2O[[:space:]]' datagcm/table_tracers_condensable | grep -qF "$row" \
+  || { echo "$PWD needs the H2O row with $row in table_tracers_condensable"; exit 1; }
+# The star's spectrum is shared too.  Runs before Dec 2026 name none (blackbody).
+spec=$(sed -n 's/^stelspec_file *= *\([^ ]*\).*/\1/p' callphys.def)
+[ -z "$spec" ] || cmp -s "$spec" "datagcm/stellar_spectra/$spec" \
+  || { echo "copy $PWD/$spec into datagcm/stellar_spectra first"; exit 1; }
 ln -sf $P/trunk/LMDZ.COMMON/bin/gcm_64x48x${NLEV}_phygeneric_b20x25_para.e gcm.e
 grep -E "^ *(nday|moist_convection_inhibition|virtual_theta_correction|corrkdir|intheat) *=" run.def callphys.def
 

@@ -182,14 +182,56 @@ def test_rcm1d_ndt_is_days(tmp_path):
 
 def test_pcm_saturation_matches_the_condensable_table():
     """Start columns use the PCM's own water curve; keep it in step with the table row."""
-    from meromixis.pcm.deffiles import PCM_H2O, pcm_saturation
+    from meromixis import Saturation
+    from meromixis.pcm.deffiles import PCM_H2O, PCM_H2O_ROWS, h2o_row_line, pcm_saturation
 
     row = (Path(__file__).resolve().parents[1] / "experiments/table_tracers_condensable.H2O").read_text()
     line = next(ln for ln in row.splitlines() if ln.startswith("H2O "))
     kv = dict(tok.split("=") for tok in line.split()[1:])
     for k, v in PCM_H2O.items():
         assert float(kv[k]) == v, k
-    assert pcm_saturation().psat_s(273.16) == pytest.approx(611.657)
+    assert set(h2o_row_line().split()[1:]) >= {f"delta_vapH={PCM_H2O['delta_vapH']}", "metallicity_coeff=0.0"}
+    real, t = Saturation(), np.linspace(210.0, 330.0, 200)
+    assert np.all(np.abs(pcm_saturation().psat(t) / real.psat(t) - 1) < 0.19)
+    assert pcm_saturation().psat_s(232.0) == pytest.approx(real.psat_s(232.0), rel=0.05)  # the 250 K cold trap
+    assert pcm_saturation("liquid").psat_s(273.16) == pytest.approx(611.657)  # runs before Dec 2026
+    assert PCM_H2O_ROWS["liquid"]["delta_vapH"] == 45038.2
+
+
+def test_star_is_the_observed_gj176(tmp_path):
+    """Same MUSCLES star as the UV, in the layout the PCM reads: one header line, um, flux per um."""
+    from meromixis.pcm.deffiles import Star
+    from meromixis.uv import uv_table
+
+    d = write_run_dir(RunSpec(), tmp_path)
+    cp = (d / "callphys.def").read_text()
+    assert "stelspec_file = gj176_muscles_v22.txt" in cp and "stelbbody = .false." in cp
+    assert "tstellar  = 3632.0" in cp and "startype" not in cp
+    assert "cmp -s gj176_muscles_v22.txt ./datagcm/stellar_spectra/" in (d / "job.slurm").read_text()
+    um, f = np.loadtxt(d / "gj176_muscles_v22.txt", skiprows=1).T
+    assert np.all(np.diff(um) > 0) and np.all(f >= 0)
+    assert np.trapezoid(f, um) == pytest.approx(1.0, abs=0.01)
+    band = (um > 0.16) & (um < 0.23)
+    photons = np.trapezoid(f[band] * um[band] * 1e-6 / (6.62607015e-34 * 2.99792458e8), um[band])
+    assert photons == pytest.approx(uv_table()["gj176"].sum(), rel=0.02)
+
+    old = write_run_dir(RunSpec(run_id="bb", star=Star(teff=3457.0, model="blackbody")), tmp_path)
+    assert "stelTbb   = 3457.0" in (old / "callphys.def").read_text()
+    assert not (old / "gj176_muscles_v22.txt").exists() and "stellar_spectra" not in (old / "job.slurm").read_text()
+
+
+def test_forcing_against_the_measured_insolation(tmp_path):
+    from meromixis.pcm.deffiles import Planet
+
+    p = Planet()
+    assert p.teq_for_albedo(0.0) == pytest.approx(278.7, abs=0.1) and p.teq_for_albedo(0.3) == pytest.approx(254.9, abs=0.1)
+    assert RunSpec(teq=p.teq_for_albedo(0.3)).prescribed_albedo == pytest.approx(0.3)
+    assert RunSpec(teq=250.0).prescribed_albedo == pytest.approx(0.352, abs=0.002)
+    d = write_run_dir(RunSpec(teq=250.0), tmp_path)
+    assert "prescribed albedo 0.35" in (d / "callphys.def").read_text()
+    assert json.loads((d / "manifest.json").read_text())["derived"]["insolation_W_m2"] == 1368.0
+    assert "delta_vapH=48531.1" in (d / "h2o_row.txt").read_text()
+    assert "delta_vapH=48531.1" in (d / "job.slurm").read_text()
 
 
 def test_passive_tracer_step(tmp_path):

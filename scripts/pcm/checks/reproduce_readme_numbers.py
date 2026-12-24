@@ -1,4 +1,4 @@
-"""Reproduce the README's quoted emulator numbers at default parameters."""
+"""Reproduce the emulator numbers quoted in docs/science_case.md at default parameters."""
 import os
 import numpy as np
 from meromixis.column import ColumnParams, solve_column
@@ -15,11 +15,10 @@ for z in (8.0, 11.0, 14.0, 17.0, 20.0):
     col = solve_column(ColumnParams(metallicity=z))
     print(f"  Z={z:5.0f}x  lid={col.stable_layer.exists}  cold_trap={col.cold_trap.exists}")
 
-print("\n== README claim: K_crit ~3 at 15x, ~1.5 at 30x, ~0.2 at 100x, <1e-3 at 300x ==")
-print("   (README: hand UV flux 1e13 cm-2 s-1 = 1e17 m-2 s-1; 'fully irreversible' => eta=1)")
+print("\n== claim: K_crit ~0.009 at 15x, ~0.005 at 30x, ~7e-4 at 100x, ~3e-6 at 300x ==")
+print("   (GJ 176 UV with water shielding, eta=1; the old grey 1e17 m-2 s-1 gave 2.9, 1.5, 0.19, 6e-4)")
 for z in (15.0, 30.0, 100.0, 300.0):
-    b = ammonia_budget(ColumnParams(metallicity=z), Mixing(),
-                       Photolysis(photon_flux=1.0e17, eta=1.0))
+    b = ammonia_budget(ColumnParams(metallicity=z), Mixing(), Photolysis(eta=1.0))
     print(f"  Z={z:5.0f}x  k_crit={b.k_crit:11.4g}  k_crit_simple={b.k_crit_simple:11.4g}"
           f"  thermal={b.thermal_factor:.3f}  coX={b.co_enhancement:.3g}"
           f"  in_domain={b.quench_inh.in_domain}")

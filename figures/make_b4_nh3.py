@@ -42,7 +42,7 @@ K_MIXED = 1.0e3
 
 def params(teq):
     return ColumnParams(teq=teq, metallicity=100.0, tint=90.0, gravity=Planet().gravity, kappa_th=1.0e-2,
-                        gamma_v=0.4, kappa_pexp=1.0, saturation=pcm_saturation(), p_bot=1.0e8)
+                        gamma_v=0.4, kappa_pexp=1.0, saturation=pcm_saturation("liquid"), p_bot=1.0e8)
 
 
 def k_profile(z, window=5000.0, rel=0.05):

@@ -11,10 +11,23 @@ advance, so that "converged" and "the lid exists" are measurements.
 | Planet | K2-18 b-like: 2.61 R⊕, 8.63 M⊕, g = 12.4 m s⁻² | continuity with Charnay+2021, Leconte+2024 |
 | Rotation | synchronous, 32.94 d, **fixed across the sweep** | resolves primer open item 2: only `Fat1AU` changes, so thermodynamics is not confounded with rotation; the Kepler-consistent case is a variant |
 | Forcing label | `teq`, with F = 4σ teq⁴ | the model computes its own albedo; realised Teq is an output |
+| K2-18 b's own flux | 1368 W m⁻² (Benneke+2019) = a 278.7 K label | a cooler label assumes a prescribed albedo: 0.35 at 250 K, 0.18 at 265 K. It is written to `callphys.def`, `manifest.json` and `runs.tsv` |
+| Star | GJ 176 (M2.5V), MUSCLES v2.2: observed 0.12-0.57 µm, PHOENIX model beyond | the same stand-in as the UV of the kill test. Runs before Dec 2026 used a 3457 K blackbody, so do not mix the two in one sweep |
+| Water curve in the PCM | `icefit` row of `table_tracers_condensable` | the liquid row is 1.6× too wet at the 250 K cold trap; job scripts stop if the table and `h2o_row.txt` disagree |
 | Grid | 64×48×40, 80 bar to 0.2 mbar, even in log p | Charnay+2021 |
 | Deep water | `qvap_deep` fixed at the bottom level | the "deep composition" knob |
 | Internal heat | Tint = 50 K (`intheat` = 0.35 W m⁻²) | varied in one variant; it controls how convective the cloud region is |
 | Water scheme | generic condensable species | the only route with `moist_convection_inhibition` and `virtual_theta_correction` |
+
+### Runs at K2-18 b's measured flux (not run yet)
+
+    python scripts/pcm/make_greyp_sweep.py --albedo 0 0.3 0.5 --tint 50 --name k218b_flux
+    python scripts/pcm/make_stageB.py --albedo 0 0.3 0.5 --tint 50 --tag flux
+
+First put the row in `experiments/table_tracers_condensable.H2O` into the PCM's table.
+That table is shared: let queued runs built with the liquid row finish first. Then copy
+`src/meromixis/data/gj176_muscles_v22.txt` into `datagcm/stellar_spectra/`. T_int 50 K
+because 90 K overshoots K2-18 b's CO limit ([`k2-18b_constraints.md`](k2-18b_constraints.md)).
 
 ## 2. Gates (do these in order; each can stop the campaign cheaply)
 

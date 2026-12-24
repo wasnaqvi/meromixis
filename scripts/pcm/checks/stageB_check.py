@@ -69,7 +69,7 @@ for name in ("lidtrac", "zkh", "RH_generic", "dtdryadj", "dtmoistadj"):
         v = raw[name].rename({"Time": "time", "altitude": "lev", "latitude": "lat", "longitude": "lon"})
         ds[name] = v.transpose("time", "lev", "lat", "lon")  # PCM levels are bottom-first, as standardize keeps them
 t = np.asarray(ds["time"].values, float)
-SAT = pcm_saturation()
+SAT = pcm_saturation(spec.get("h2o_row", "liquid"))  # runs before Dec 2026 used the liquid row
 print(f"{run.name}: {len(files)} file(s), days {t[0]:g}..{t[-1]:g} ({len(t)} outputs), g {gravity:.3f}, Z {Z:g}")
 
 # ---- layer --------------------------------------------------------------------------

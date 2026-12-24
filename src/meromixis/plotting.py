@@ -122,6 +122,6 @@ def plot_killtest(metallicities, k_crit_by_eta: dict, fronts: dict, k_band=(0.1,
     b.invert_yaxis()
     b.legend(fontsize=7, loc="lower right")
     b.set_title("Front below the band = ammonia missing")
-    fig.suptitle("Kill test (grey emulator, hand-estimated UV flux; not a result)", fontsize=9)
+    fig.suptitle("Kill test (grey emulator, GJ 176 UV with water shielding; not a result)", fontsize=9)
     fig.tight_layout()
     return fig

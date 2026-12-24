@@ -42,7 +42,6 @@ from meromixis.pcm.deffiles import pcm_saturation  # noqa: E402
 
 P_MIN = 40.0  # Pa: skip the top ~9 levels (20-40 Pa), where the model lid sets T
 YEAR = 365.0  # days
-SAT = pcm_saturation()
 
 
 def describe(rid: str) -> tuple[float, str, str, float]:
@@ -89,7 +88,8 @@ def judge(run: Path, years: float) -> dict:
     d = load(run)
     t = d["t"]
     w = t >= t[-1] - years * YEAR
-    ct = cold_trap_nd(d["p"], d["T"], comp.x_h2o_deep, axis=1, sat=SAT, p_min=P_MIN)
+    ct = cold_trap_nd(d["p"], d["T"], comp.x_h2o_deep, axis=1, p_min=P_MIN,
+                      sat=pcm_saturation(man.get("h2o_row", "liquid")))  # runs before Dec 2026 used the liquid row
     T1, T10 = at_p(d["p"], d["T"], 1e5), at_p(d["p"], d["T"], 1e6)
     net = d["ASR"] + f_int - d["OLR"]
     adj = d["adj"][w].max(0)

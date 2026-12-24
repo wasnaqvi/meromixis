@@ -9,7 +9,8 @@ text. Tick each item against your checkout or the source before relying on it.
 |---|---|---|---|
 | P1 | Which thermodynamics the lon-lat core supports (`thermo_uni_ideal` only at r4146) | `callphys.def` | `changelog.txt` at your revision; ask the LMD team (gate G0) |
 | P2 | Name of water as a generic condensable (`condensable_name: H2O`) and its entry in `datadir/table_tracers_condensable` (delta_vapH, Tref, Pref, mass). `generic_tracer_index` skips tracer names containing lowercase `h2o` or `co2` | `traceur.def`, `gases.def` | read `generic_cloud_common_h.F90` and the table |
-| P3 | Emulator saturation curve matches the PCM's: set `Saturation("cc", latent_heat, t_ref, p_ref)` from the P2 table values when comparing | `thermo.py` | compare psat at 250, 300, 400 K |
+| P3 | Emulator saturation curve matches the PCM's: set `Saturation("cc", latent_heat, t_ref, p_ref)` from the P2 table values when comparing | `thermo.py` | compare psat at 250, 300, 400 K. **Since Dec 2026** new runs use the `icefit` row (`deffiles.PCM_H2O_ROWS`, `h2o_row.txt`); older runs keep `liquid`. Open: an ice branch in `Psat_generic` |
+| P5 | Star: GJ 176 spectrum read from `datagcm/stellar_spectra` through `stelspec_file` + `tstellar`. Format (one header line, µm, flux per µm) is from the wiki and the search-indexed source, not yet run | `deffiles.Star` | in the first run's log, compare the stellar flux per band with the file |
 | P4 | Output variable names (`temp`, `ps`, `p`, `w`, `ASR`, `OLR`, tracer names) and whether `aps`/`bps` are written | `pcm/io.py` `VARMAP` | `ncdump -h diagfi.nc` |
 | P5 | `z2sig.def`: values are mid-layer pseudo-altitudes, count equals `nlev` | `pcm/deffiles.py` | compare with a `deftank` z2sig file and the first lines of the run log |
 | P6 | Sponge keys in `run.def` (`iflag_top_bound`, `mode_top_bound`, `tau_top_bound`) | `run.def` | `LMDZ.COMMON/libf/dyn3d*/conf_gcm.F90` |
@@ -26,7 +27,7 @@ text. Tick each item against your checkout or the source before relying on it.
 | C1 | Quench timescales `t_CO = 1.5e-6 p⁻¹ m⁻⁰·⁷ exp(42000/T)` s and `t_NH3 = 1.0e-7 p⁻¹ exp(52000/T)` s (p in bar) | `chemistry.py` | Zahnle & Marley (2014), the equations for CO and NH3 |
 | C2 | Solar abundances (Asplund, Amarsi & Grevesse 2021: O 8.69, C 8.46, N 7.83, He 10.914) | `constants.py` | the paper's Table 2 |
 | C3 | Gibbs-energy fits and cp tables | `constants.py`, `chemistry.py` | `python scripts/dev/make_thermo_tables.py`; the test suite pins Kp(1000 K) and Kp(700 K) |
-| C4 | NH3 UV photon flux (10¹³ cm⁻² s⁻¹), cross-section, irreversible fraction η, UV floor pressure | `barrier.Photolysis` | integrate a MUSCLES spectrum with `photon_flux_from_spectrum`; η from a kinetics code |
+| C4 | NH3 UV: flux and cross-sections now from MUSCLES GJ 176 / GJ 436 and VULCAN tables, 160-230 nm, with water shielding (`meromixis.uv`). Still open: K2-18's own near-UV (unmeasured), cold H2O cross-sections, irreversible fraction η, UV floor pressure | `uv.py`, `barrier.Photolysis` | `python scripts/dev/make_uv_table.py` rebuilds the table; η from a kinetics code |
 | C5 | NH3 quench level falls below the 1000 bar model bottom in the fiducial column; the bottom equilibrium value is used | `chemistry.quench` (`in_domain`) | extend `p_bot` with a real-gas EOS, or take the deep adiabat from an interior model |
 
 ## Literature numbers

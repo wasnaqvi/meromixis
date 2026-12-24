@@ -28,8 +28,11 @@ abundance (metallicity). In that plane there are three regimes and two boundarie
 | cold-trapped and lidded | yes | yes | cooler, Z above ~11-17× solar |
 
 Result I is the boundary between steam and the rest. Result II is a property of the lidded
-regime. A lid without a cold trap cannot occur, which already gives a population-level
-prediction: planets whose water is visible should not be affected by the barrier.
+regime. A lid needs water to condense somewhere below it, but it does not need a dry upper
+atmosphere: just before the trap opens, percent-level water passes it while the layer is
+still there (100x solar at a 275 K label: 3% water above the trap, and a layer). So
+**visible water does not rule the barrier out**; only water that never condenses does. An
+earlier version of this page predicted the opposite.
 
 ## 2. Literature map
 
@@ -120,11 +123,13 @@ the flux-gradient K of the resolved flow, which excludes plumes, waves and sub-g
   passes to the small scales, where the convection-resolving numbers (0.1-10 m² s⁻¹ as
   quoted in the primer) are compared with `K_crit(Z)`.
 
-*Scoping numbers* (emulator; hand-estimated UV flux of 10¹³ photons cm⁻² s⁻¹; see README):
-`K_crit` falls from ~3 m² s⁻¹ at 15× solar to ~0.2 at 100× and below 10⁻³ at 300×. The
-barrier is therefore a low-to-intermediate metallicity phenomenon: plausible if K2-18 b's
-percent-level CH4 reflects an enrichment of a few tens times solar, implausible at several
-hundred times solar. At 100× solar the thermal effect alone lowers quenched NH3 by a factor ~2 and
+*Scoping numbers* (emulator at the default column, η = 1, GJ 176 UV with water shielding):
+`K_crit` falls from ~0.009 m² s⁻¹ at 15× solar to ~0.005 at 30×, 7×10⁻⁴ at 100× and
+~3×10⁻⁶ at 300×. These are 300 times smaller than the first estimates, which assumed 100
+times too much UV and no water shielding. All lie below the 0.1-10 m² s⁻¹ of the
+convection-resolving models, so under a star like GJ 176 the layer does not hide NH3 at any
+of these metallicities. [`k2-18b_constraints.md`](k2-18b_constraints.md) tests this against
+K2-18 b's measured limits. At 100× solar the thermal effect alone lowers quenched NH3 by a factor ~2 and
 raises quenched CO by a factor ~20 in the emulator.
 
 *Discriminator.* CO has no efficient sink above the layer and refills on 10²-10⁵ yr, so

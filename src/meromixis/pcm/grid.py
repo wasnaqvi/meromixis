@@ -108,13 +108,13 @@ def write_all(path, out_root, with_1d: bool = True) -> list[Path]:
     specs = expand(cfg)
     out_root = Path(out_root)
     dirs = []
-    rows = ["run_id\ttier\tteq_K\tflux_W_m2\tFat1AU\tmetallicity\tqvap_deep\tbranch_from\tbuild"]
+    rows = ["run_id\ttier\tteq_K\tflux_W_m2\tprescribed_albedo\tFat1AU\tmetallicity\tqvap_deep\tbranch_from\tbuild"]
     for s in specs:
         dirs.append(write_run_dir(s, out_root, account))
         if with_1d and s.run_id.endswith("_fid"):
             dirs.append(write_run_dir(one_d_twin(s), out_root, account))
         rows.append(
-            f"{s.run_id}\t{s.tier}\t{s.teq:g}\t{s.stellar_flux:.1f}\t{s.fat1au:.3f}\t{s.metallicity:g}\t"
+            f"{s.run_id}\t{s.tier}\t{s.teq:g}\t{s.stellar_flux:.1f}\t{s.prescribed_albedo:.2f}\t{s.fat1au:.3f}\t{s.metallicity:g}\t"
             f"{s.qvap_deep:.5f}\t{s.branch_from or '(rcm1d)'}\t{s.build_command()}"
         )
     (out_root / "runs.tsv").write_text("\n".join(rows) + "\n")

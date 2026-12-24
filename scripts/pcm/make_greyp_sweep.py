@@ -15,6 +15,7 @@ Choices, from the literature rather than from what equilibrates quickly:
   * 160 levels, which resolve the layer (at 40 the adjustment could not act on it).
 
     python make_greyp_sweep.py --teq 225 250 265 275 285 295 310 --tint 90
+    python make_greyp_sweep.py --albedo 0 0.3 0.5 --name k218b_flux    # K2-18 b's 1368 W m-2
 
 --p-top moves the model lid (default: gate_grey.yaml, 20 Pa) and tags the run ids with
 it, for lid tests: correlated-k radiation drops the starlight absorbed above the lid.
@@ -38,7 +39,10 @@ from meromixis.pcm.greytable import write_power_law_dir  # noqa: E402
 TABLE, PEXP = "greyp1_H2He_20x25", 1.0
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--teq", type=float, nargs="+", required=True)
+forcing = ap.add_mutually_exclusive_group(required=True)
+forcing.add_argument("--teq", type=float, nargs="+", help="forcing labels, K (F = 4 sigma teq^4)")
+forcing.add_argument("--albedo", type=float, nargs="+",
+                     help="prescribed albedos at the planet's measured insolation (0: all its light)")
 ap.add_argument("--tint", type=float, default=90.0)
 ap.add_argument("--metallicity", type=float, default=100.0)
 ap.add_argument("--start", choices=("lid", "mix"), default="lid")
@@ -57,6 +61,8 @@ d.update(kappa_pexp=PEXP, corrkdir=TABLE, nlev=a.nlev, tint=a.tint)
 top = "" if a.p_top is None or a.p_top == d["p_top"] else f"_top{a.p_top:g}"
 if top:
     d.update(p_top=a.p_top)
+if a.albedo is not None:
+    a.teq = [Planet(**cfg["planet"]).teq_for_albedo(v) for v in a.albedo]
 base = RunSpec(planet=Planet(**cfg["planet"]), star=Star(**cfg["star"]),
                teq=a.teq[0], metallicity=a.metallicity, **d)
 

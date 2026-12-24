@@ -73,6 +73,11 @@ for v in a.farir:
         dst.mkdir()
         for f in INPUTS:
             shutil.copy2(src / f, dst / f)
+        if (src / "h2o_row.txt").is_file():  # absent in grey runs before Dec 2026 (liquid row)
+            shutil.copy2(src / "h2o_row.txt", dst / "h2o_row.txt")
+        spec = re.search(r"^stelspec_file\s*=\s*(\S+)", cp, re.M)  # absent in blackbody runs
+        if spec:
+            shutil.copy2(src / spec[1], dst / spec[1])
         (dst / "callphys.def").write_text(cp)
         m = json.loads((src / "manifest.json").read_text())
         m.update(run_id=rid, tier="sweep1d_ck", greybody=False, corrkdir=table, derived_from=gid,

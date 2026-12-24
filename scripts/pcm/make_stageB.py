@@ -1,8 +1,9 @@
 """Stage B: 3-D runs that measure K_layer, the leak through the stable layer.
 
-The barrier hides NH3 at T_eq 265 K if K_layer < k_crit ~ 3.7 m2 s-1 (the emulator's
-kill test), and a tracer needs L^2 / k_crit ~ 33 000 days to cross the 103 km layer,
-about the length of the Charnay et al. (2021) runs.  Each run carries a passive
+The barrier hides NH3 if K_layer < k_crit (``meromixis killtest``).  The runs were sized for
+k_crit ~ 3.7 m2 s-1 at T_eq 265 K, a tracer crossing the 103 km layer in L^2 / k_crit ~
+33 000 days.  That k_crit was too large: it assumed ~100 times too much UV, and let the
+layer run to the model top.  See docs/k2-18b_constraints.md for current values.  Each run carries a passive
 tracer, 1 below the layer base and 0 above at the start, and writes w and zkh so that
 the resolved and sub-grid parts of the leak can both be measured.
 
@@ -33,7 +34,10 @@ from meromixis.pcm.grid import run_id  # noqa: E402
 TABLE, PEXP = "greyp1_H2He_20x25", 1.0
 
 ap = argparse.ArgumentParser()
-ap.add_argument("--teq", type=float, nargs="+", required=True)
+forcing = ap.add_mutually_exclusive_group(required=True)
+forcing.add_argument("--teq", type=float, nargs="+", help="forcing labels, K (F = 4 sigma teq^4)")
+forcing.add_argument("--albedo", type=float, nargs="+",
+                     help="prescribed albedos at the planet's measured insolation (0: all its light)")
 ap.add_argument("--switch", nargs="+", choices=("on", "off"), default=["on"])
 ap.add_argument("--tag", required=True)
 ap.add_argument("--tint", type=float, default=90.0)
@@ -52,6 +56,8 @@ d = {k: (type(getattr(RunSpec(), k))(v) if type(getattr(RunSpec(), k)) in (int, 
      for k, v in cfg["defaults"].items()}
 d.update(kappa_pexp=PEXP, corrkdir=TABLE, nlev=a.nlev, tint=a.tint, nday=a.nday,
          segments=a.segments, output_every_days=a.every)
+if a.albedo is not None:
+    a.teq = [Planet(**cfg["planet"]).teq_for_albedo(v) for v in a.albedo]
 base = RunSpec(planet=Planet(**cfg["planet"]), star=Star(**cfg["star"]),
                teq=a.teq[0], metallicity=a.metallicity, **d)
 out = Path("/scratch/" + os.environ.get("USER", "wasi") + "/pcm/runs")

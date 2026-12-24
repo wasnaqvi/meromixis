@@ -31,6 +31,8 @@ from scipy.linalg import solve_banded
 
 from .chemistry import Quench, kzz_mixing_length, quench
 from .column import DRY, INHIBITED, MOIST, RADIATIVE, Column, solve_column
+from .constants import SIGMA_SB
+from .uv import photon_spectrum, uv_table
 
 
 @dataclass(frozen=True)
@@ -52,25 +54,70 @@ class Mixing:
 class Photolysis:
     """Self-shielded photolysis sink.
 
-    photon_flux : global-mean flux of photons the species can absorb, m-2 s-1.
-        Default 1e17 (= 1e13 cm-2 s-1) is the hand estimate for NH3 (< 230 nm) from the
-        explainer, *not* a measured spectrum; integrate a real one with
-        :func:`photon_flux_from_spectrum`.
+    By default NH3 is photolysed by the measured spectrum of a proxy star, 160-230 nm in
+    1-nm bins (:mod:`meromixis.uv`), scaled to the column's own forcing 4 sigma teq^4.
+    Water above the front absorbs part of that light.  Give ``photon_flux`` to use a single
+    grey band instead: one flux, one cross-section, no water shielding.
+
+    star : "gj176" or "gj436", stand-ins for K2-18, whose near-UV has not been measured.
+    photon_flux : None, or the global-mean flux of absorbable photons, m-2 s-1.  (Until
+        December 2026 this was a hand estimate of 1e17, ~100 times the proxy spectra.)
     eta : fraction of photolysis events that are irreversible (NH2 -> N2H4 -> N2
         rather than NH2 + H2 -> NH3).  The central unknown of the kill test.
-    sigma : effective absorption cross-section, m2.
+    sigma : effective absorption cross-section of the grey band, m2.
     p_floor : deepest pressure UV can reach whatever the species does (Rayleigh
         scattering / haze), Pa.
+    h2o_shielding : let water absorb in the proxy-star band.
+    uv_scale : multiplies the proxy spectrum (activity, stellar uncertainty).
+    mu0 : mean cosine of the stellar zenith angle for the slant path (proxy star only).
     """
 
-    photon_flux: float = 1.0e17
+    photon_flux: float | None = None
     eta: float = 0.3
     sigma: float = 3.0e-22
     p_floor: float = 3.0e4
+    star: str = "gj176"
+    h2o_shielding: bool = True
+    uv_scale: float = 1.0
+    mu0: float = 0.5
 
-    @property
-    def net_loss_max(self) -> float:
-        return self.eta * self.photon_flux
+    def bands(self, col: Column):
+        """(photons m-2 s-1, sigma_NH3 m2, sigma_H2O m2, mu0), one entry per band."""
+        if self.photon_flux is not None:
+            return np.array([self.photon_flux]), np.array([self.sigma]), np.zeros(1), 1.0
+        t = uv_table()
+        flux = self.uv_scale * photon_spectrum(self.star, 4.0 * SIGMA_SB * col.params.flux_factor * col.params.teq**4)
+        return flux, t["nh3"], t["h2o"] * float(self.h2o_shielding), self.mu0
+
+    def sink(self, col: Column, f_deep: float) -> "Sink":
+        """The sink at every level of ``col`` (same order), if the front sat there."""
+        flux, s_n, s_w, mu0 = self.bands(col)
+        n_w = _column_above(col.z, col.n * col.x)  # water molecules m-2 above each level
+        light = flux * np.exp(-np.outer(n_w, s_w) / mu0)  # photons past the water, (level, band)
+        # Below the front the two gases compete for what is left.  NH3 climbs from 0 to
+        # f_deep there; half of f_deep stands for it (checked against solve_selfshielded).
+        a_n, a_w = 0.5 * f_deep * s_n, np.outer(col.x, s_w)
+        share = np.divide(a_n, a_n + a_w, out=np.zeros_like(a_w), where=a_n + a_w > 0)
+        rate = light @ (s_n / mu0)
+        return Sink(self.eta * (light * share).sum(axis=1), self.eta * rate,
+                    rate / np.maximum(light.sum(axis=1), 1e-300))
+
+
+@dataclass(frozen=True)
+class Sink:
+    """Photolysis at each level of a column, with nothing but water above it."""
+
+    loss: np.ndarray  # net column loss if the front sits here, m-2 s-1
+    j_thin: np.ndarray  # net optically thin loss frequency, s-1
+    sigma: np.ndarray  # photon-weighted cross-section along the slant path, m2
+
+
+def _column_above(z, n) -> np.ndarray:
+    """Integral of n dz from each level to the top; same (monotonic) order as z."""
+    seg = 0.5 * (n[1:] + n[:-1]) * np.abs(np.diff(z))
+    if z[0] > z[-1]:  # top first
+        return np.concatenate([[0.0], np.cumsum(seg)])
+    return np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
 
 
 NH3_PHOTOLYSIS = Photolysis()
@@ -207,7 +254,8 @@ def steady_state(
     below the front and f falls linearly in the resistance coordinate
     rho(p) = integral dz/(K n) measured upward from the source:
 
-    * photon-limited: the front sits where rho = f_deep / (eta Phi_UV);
+    * photon-limited: the front sits where rho = f_deep / L, with L = eta Phi_UV the net
+      loss there (Phi_UV falls with depth when water shields the gas);
     * starved: if that level lies deeper than ``p_floor`` (where UV cannot reach), the
       gas collapses at the floor to the optically thin value that balances supply.
 
@@ -218,30 +266,32 @@ def steady_state(
     order = np.argsort(col.z[sel])  # bottom first
     z, p, n, k = col.z[sel][order], col.p[sel][order], col.n[sel][order], k_all[sel][order]
     rho = np.concatenate([[0.0], np.cumsum(0.5 * (1.0 / (k[1:] * n[1:]) + 1.0 / (k[:-1] * n[:-1])) * np.diff(z))])
-    loss_max = phot.net_loss_max
-    j0 = phot.eta * phot.sigma * phot.photon_flux  # optically thin loss frequency, s-1
-    ell = np.sqrt(k / j0)  # reaction-diffusion length, m
+    sink = phot.sink(col, f_deep)
+    loss_at, sigma = sink.loss[sel][order], sink.sigma[sel][order]
+    ell = np.sqrt(k / np.maximum(sink.j_thin[sel][order], 1e-300))  # reaction-diffusion length, m
     i_floor = int(np.argmax(p <= phot.p_floor)) if (p <= phot.p_floor).any() else len(p) - 1
     rho_floor = max(rho[i_floor], 1e-300)
     supply_max = f_deep / rho_floor
-    rho_front = f_deep / loss_max
+    demand = rho * loss_at  # rises upward; the front sits where it reaches f_deep
 
-    if rho_front > rho_floor:  # photon-limited
+    if rho_floor * loss_at[i_floor] < f_deep:  # photon-limited
         starved = False
-        if rho_front >= rho[-1]:  # front above the model top
-            i_f, f = len(p) - 1, f_deep * (1.0 - rho / rho_front)
-            loss = f_deep / max(rho[-1], 1e-300) if rho[-1] > 0 else loss_max
-            loss = min(loss, loss_max)
+        if demand[-1] <= f_deep:  # front above the model top
+            loss = loss_at[-1]
+            i_f, f = len(p) - 1, f_deep * (1.0 - rho * loss / f_deep)
         else:
-            i_f = int(np.searchsorted(rho, rho_front))
+            i_f = i_floor + int(np.argmax(demand[i_floor:] >= f_deep))
+            w = (f_deep - demand[i_f - 1]) / (demand[i_f] - demand[i_f - 1])
+            rho_front = rho[i_f - 1] + w * (rho[i_f] - rho[i_f - 1])
             f = np.maximum(f_deep * (1.0 - rho / rho_front), 0.0)
-            loss = loss_max
-        f_edge = min(1.0 / (phot.sigma * n[i_f] * ell[i_f]), f_deep)
+            loss = f_deep / rho_front
+        f_edge = min(1.0 / (sigma[i_f] * n[i_f] * ell[i_f]), f_deep)
     else:  # starved: collapse at the UV floor
         from scipy.optimize import brentq
 
         starved, i_f = True, i_floor
-        thin = phot.sigma * n[i_f] * min(ell[i_f], 3.0e5)
+        thin = sigma[i_f] * n[i_f] * min(ell[i_f], 3.0e5)
+        loss_max = loss_at[i_f]
 
         def balance(fx):
             return (f_deep - fx) / rho_floor - loss_max * (-np.expm1(-thin * fx))
@@ -272,8 +322,10 @@ def solve_selfshielded(
     Solves the equation :func:`steady_state` approximates analytically:
 
         d/dz ( K n df/dz ) = J(z) n f,
-        J(z) = eta sigma Phi_UV exp(-tau(z)),
-        tau(z) = sigma * integral_z^top n f dz',
+        J(z) = eta sum_b sigma_b Phi_b / mu0 exp(-tau_b(z) / mu0),
+        tau_b(z) = integral_z^top n (sigma_b f + sigma_H2O,b x_H2O) dz',
+
+    summed over the bands of ``phot`` (one band, no water, mu0 = 1 for a grey flux),
 
     by fixed-point iteration on J with under-relaxation.  The sink is nonlinear
     because the gas shields itself, which is exactly the feature the sharp-front
@@ -287,22 +339,25 @@ def solve_selfshielded(
     sel = col.p <= p_source
     order = np.argsort(col.z[sel])  # ascending z, i.e. bottom first
     z, p = col.z[sel][order], col.p[sel][order]
-    n, k = col.n[sel][order], k_all[sel][order]
+    n, k, x_w = col.n[sel][order], k_all[sel][order], col.x[sel][order]
     good = np.isfinite(z) & np.isfinite(n) & np.isfinite(k) & (n > 0) & (k > 0)
-    z, p, n, k = z[good], p[good], n[good], k[good]
+    z, p, n, k, x_w = z[good], p[good], n[good], k[good], x_w[good]
 
-    j0 = phot.eta * phot.sigma * phot.photon_flux  # optically thin frequency, s-1
+    flux, s_n, s_w, mu0 = phot.bands(col)
+    light = phot.eta * flux * s_n / mu0 * np.exp(-np.outer(_column_above(z, n * x_w), s_w) / mu0)
+
+    def sink_now(f):
+        """(loss frequency s-1, NH3 column above m-2) for the current profile."""
+        above = _column_above(z, n * f)
+        tau = np.minimum(np.outer(above, s_n) / mu0, 700.0)
+        return np.where(reachable, (light * np.exp(-tau)).sum(axis=1), 0.0), above
+
     reachable = p <= phot.p_floor  # UV cannot get below this whatever the gas does
     f = np.full_like(z, f_deep)
     f[0] = f_deep
     last = None
     for it in range(n_iter):
-        # column of absorber above each level (trapezoid, from the top down)
-        nf = n * f
-        seg = 0.5 * (nf[1:] + nf[:-1]) * np.diff(z)
-        col_above = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
-        tau = phot.sigma * col_above
-        k_loss = np.where(reachable, j0 * np.exp(-np.clip(tau, 0.0, 700.0)), 0.0)
+        k_loss, _ = sink_now(f)
         f_new = solve_diffusion_loss(z, k * n, n, k_loss, f_deep)
         f_new = np.clip(f_new, 0.0, f_deep)
         f = (1.0 - relax) * f + relax * f_new
@@ -311,11 +366,8 @@ def solve_selfshielded(
             if change < tol:
                 break
         last = f.copy()
-    nf = n * f
-    seg = 0.5 * (nf[1:] + nf[:-1]) * np.diff(z)
-    col_above = np.concatenate([np.cumsum(seg[::-1])[::-1], [0.0]])
-    tau = phot.sigma * col_above
-    k_loss = np.where(reachable, j0 * np.exp(-np.clip(tau, 0.0, 700.0)), 0.0)
+    k_loss, col_above = sink_now(f)
+    tau = col_above * float(flux @ s_n / flux.sum())  # photon-weighted
     loss = float(np.trapezoid(k_loss * n * f, z))
     # front = deepest level at which the gas has lost half its deep value
     below_half = np.nonzero(f <= 0.5 * f_deep)[0]
@@ -352,7 +404,7 @@ def k_layer_crit(
     """Layer diffusivity (m2 s-1) below which the photolysis front sinks beneath ``p_obs``.
 
     Series-resistance form of the kill test: the gas is hidden at ``p_obs`` when
-    R_layer(k) + R_rest >= f_deep / (eta Phi_UV).  Returns ``inf`` if the rest of the
+    R_layer(k) + R_rest >= f_deep / (eta Phi_UV), Phi_UV at ``p_obs``.  Returns ``inf`` if the rest of the
     column already hides it (the barrier is not needed) and ``nan`` if there is no layer.
     """
     layer = col.stable_layer
@@ -366,8 +418,13 @@ def k_layer_crit(
     w = np.gradient(z)  # node weights
     geom_layer = float(np.sum((w / n)[inside]))  # integral dz / n over the layer
     r_rest = float(np.sum((w / (k * n))[~inside]))
-    budget = f_deep / phot.net_loss_max - r_rest
+    budget = f_deep / net_loss(col, f_deep, phot, p_obs) - r_rest
     return np.inf if budget <= 0 else geom_layer / budget
+
+
+def net_loss(col: Column, f_deep: float, phot: Photolysis, p_obs: float = 1.0e3) -> float:
+    """Net column loss (m-2 s-1) with the front at ``p_obs``, after water shielding."""
+    return float(np.interp(np.log(p_obs), np.log(col.p), phot.sink(col, f_deep).loss))
 
 
 def depletion_time(col: Column, f: float, p_level: float, net_loss: float) -> float:
@@ -439,13 +496,14 @@ def ammonia_budget(
     layer = col_inh.stable_layer
     co_ref, co_inh = quench(col_ref, "CO", mix.k_conv), quench(col_inh, "CO", mix.k_conv)
     if layer.exists:
-        kc_simple = k_crit(phot.net_loss_max, layer.thickness, layer.n_mid, q_inh.x)
+        loss = net_loss(col_inh, q_inh.x, phot, p_obs)
+        kc_simple = k_crit(loss, layer.thickness, layer.n_mid, q_inh.x)
         kc = k_layer_crit(col_inh, q_inh.x, q_inh.p, mix, phot, p_obs)
         k_all = kzz_profile(col_inh, mix)
         above = col_inh.p < layer.p_top
         n_col_above = float(np.trapezoid(col_inh.n[above][::-1], col_inh.z[above][::-1]))
         fill = n_col_above * resistance(col_inh, k_all, min(co_inh.p, col_inh.p[-1]), layer.p_top)
-        t_dep = depletion_time(col_inh, q_inh.x, layer.p_top, phot.net_loss_max)
+        t_dep = depletion_time(col_inh, q_inh.x, layer.p_top, loss)
     else:
         kc_simple = kc = np.nan
         fill = t_dep = np.nan

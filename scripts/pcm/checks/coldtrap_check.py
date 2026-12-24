@@ -81,7 +81,7 @@ if "ASR" in raw:
     eq = asr.isel(latitude=np.argmin(np.abs(raw["latitude"].values)))
     lon0 = float(raw["longitude"][int(eq.argmax())])
 ds = standardize(raw, gravity, Z, lon_substellar=lon0)
-SAT = pcm_saturation()
+SAT = pcm_saturation(spec.get("h2o_row", "liquid"))  # runs before Dec 2026 used the liquid row
 t = np.asarray(ds["time"].values, float)
 print(f"{run.name}: {len(raws)} segment(s), {len(t)} outputs over {t[-1] - t[0]:.0f} d, "
       f"substellar lon {lon0:+.1f} deg, g {gravity:.3f}, Z {Z:g}")

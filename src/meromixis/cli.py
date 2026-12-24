@@ -59,7 +59,7 @@ def cmd_killtest(a):
     from .barrier import Mixing, Photolysis, ammonia_budget
 
     b = ammonia_budget(_params(a), Mixing(k_layer=a.k_layer, k_rad=a.k_rad),
-                       Photolysis(photon_flux=a.photon_flux, eta=a.eta))
+                       Photolysis(photon_flux=a.photon_flux, eta=a.eta, star=a.star, uv_scale=a.uv_scale))
     yr = 3.156e7
     print(f"quenched NH3      : {b.quench_ref.x:.3g} (no lid) -> {b.quench_inh.x:.3g} (lid); thermal factor {b.thermal_factor:.2f}"
           + ("" if b.quench_inh.in_domain else "   [quench level below model bottom]"))
@@ -69,7 +69,7 @@ def cmd_killtest(a):
     print(f"photolysis front  : {b.sol_ref.p_front / 100:.3g} mbar (no lid)   {b.sol_inh.p_front / 100:.3g} mbar (lid)")
     print(f"timescales        : NH3 above the lid empties in {b.nh3_depletion_time / yr:.3g} yr; CO refills in {b.co_fill_time / yr:.3g} yr")
     print(f"verdict           : {b.verdict()}")
-    print("(grey emulator + hand-estimated UV flux: a scoping number, not a result)")
+    print("(grey emulator, proxy-star UV: a scoping number, not a result)")
 
 
 def cmd_nodes(a):
@@ -156,7 +156,10 @@ def main(argv=None):
     p.add_argument("--k-layer", type=float, default=1.0, help="m2/s in the stable layer")
     p.add_argument("--k-rad", type=float, default=100.0, help="m2/s in radiative zones")
     p.add_argument("--eta", type=float, default=0.3, help="irreversible fraction of NH3 photolysis")
-    p.add_argument("--photon-flux", type=float, default=1e17, help="global-mean UV photons m-2 s-1")
+    p.add_argument("--photon-flux", type=float, default=None,
+                   help="grey UV band, global-mean photons m-2 s-1 (default: the proxy star's spectrum)")
+    p.add_argument("--star", choices=("gj176", "gj436"), default="gj176", help="MUSCLES stand-in for K2-18")
+    p.add_argument("--uv-scale", type=float, default=1.0, help="multiply the proxy spectrum")
     p.set_defaults(func=cmd_killtest)
 
     p = sub.add_parser("nodes", help="forcing labels clustered around a predicted transition")

@@ -142,7 +142,7 @@ def fig_killtest(b: xr.Dataset, out: Path):
         lo1, med, hi1 = (np.nanpercentile(v, q, axis=0) for q in (16, 50, 84))
         dex = np.log10(phi[pi] / phi[0])
         ax.plot(z, med, color=shades[k], lw=1.4,
-                label=rf"$\Phi_{{\rm UV}} = 10^{{{dex:.0f}}}\times$ floor")
+                label=rf"$\Phi_{{\rm UV}} = 10^{{{dex:.0f}}}\times$ lowest")
         ax.fill_between(z, lo1, hi1, color=shades[k], alpha=0.25, lw=0)
     ax.axhspan(*KRES_BAND, color=C_THERMO, alpha=0.13, zorder=0)
     ax.text(z[0] * 1.1, 1.0, "convection-resolving $K$", fontsize=5.5, color=C_THERMO)
@@ -159,7 +159,7 @@ def fig_killtest(b: xr.Dataset, out: Path):
     pc = ax.pcolormesh(z, dex, frac.T, cmap="magma", vmin=0, vmax=1, shading="nearest")
     ax.set_xscale("log")
     ax.set_xlabel(xp.label("Metallicity", r"$\times$ solar", J))
-    ax.set_ylabel(r"$\log_{10}(\Phi_{\rm UV}/\Phi_{\rm bb})$")
+    ax.set_ylabel(r"$\log_{10}(\Phi_{\rm UV}/\Phi_{\rm min})$")
     ax.yaxis.set_label_position("left")
     ax.text(0.04, 0.96, "(b)", transform=ax.transAxes, color="white",
             fontsize=8, fontweight="bold", va="top", ha="left")

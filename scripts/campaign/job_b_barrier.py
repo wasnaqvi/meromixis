@@ -29,17 +29,18 @@ import xarray as xr
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from nuisance import (  # noqa: E402
     METALLICITIES, NUISANCE_NAMES, draws, params, nonfinite_profile)
-from uvflux import photospheric_photon_flux  # noqa: E402
+from uvflux import photospheric_photon_flux, proxy_photon_flux  # noqa: E402
 
 N_DRAWS_B = 256
 ETA_GRID = np.array([0.03, 0.1, 0.3, 1.0])
-# Phi_UV spanning the blackbody photospheric floor up 4 decades (brackets both the
-# README hand estimate, ~1.1 dex above the floor, and an active M dwarf).
-PHI_FLOOR = photospheric_photon_flux(300.0)
-PHI_GRID = PHI_FLOOR * 10.0 ** np.array([0.0, 1.0, 2.0, 3.0, 4.0])
+# Multiples of the GJ 176 spectrum: a star 10 times fainter to one 1000 times brighter
+# (the first hand estimate was ~100 times).
+UV_SCALE = 10.0 ** np.array([-1.0, 0.0, 1.0, 2.0, 3.0])
 # Teq held at a value inside the cold-trapped+lidded regime for all Z, so that a lid
 # exists to test.  Chosen 15 K below the ensemble-median transition.
 TEQ_TEST = 265.0
+PHI_BB = photospheric_photon_flux(TEQ_TEST)
+PHI_GRID = proxy_photon_flux(TEQ_TEST) * UV_SCALE  # photons m-2 s-1, 160-230 nm, before water shielding
 
 
 def one_draw(row: np.ndarray) -> dict:
@@ -75,9 +76,9 @@ def one_draw(row: np.ndarray) -> dict:
             out2["lid_p_base"][i] = layer.p_base
             out2["supercriticality"][i] = layer.supercriticality
         first = True
-        for j, phi in enumerate(PHI_GRID):
+        for j, scale in enumerate(UV_SCALE):
             for k, eta in enumerate(ETA_GRID):
-                b = ammonia_budget(base, mix, Photolysis(photon_flux=float(phi), eta=float(eta)),
+                b = ammonia_budget(base, mix, Photolysis(uv_scale=float(scale), eta=float(eta)),
                                    col_inh=col_i, col_ref=col_r)
                 out["k_crit"][i, j, k] = b.k_crit
                 out["k_crit_simple"][i, j, k] = b.k_crit_simple
@@ -118,7 +119,7 @@ def main() -> int:
     )
     for j, nm in enumerate(NUISANCE_NAMES):
         ds[nm] = ("draw", all_rows[idx, j])
-    ds.attrs.update(teq_test=TEQ_TEST, phi_floor_blackbody=PHI_FLOOR,
+    ds.attrs.update(teq_test=TEQ_TEST, phi_blackbody=PHI_BB, phi_gj176=proxy_photon_flux(TEQ_TEST),
                     description="ammonia-barrier kill test over grey-RT and photochemical uncertainty")
     ds.to_netcdf(outdir / f"job_b_{task:04d}.nc")
     print(f"[{task}] wrote {outdir / f'job_b_{task:04d}.nc'}", flush=True)

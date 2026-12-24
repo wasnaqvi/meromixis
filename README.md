@@ -108,9 +108,12 @@ the simplest way, with one band for starlight and one for heat.
 * **Winds barely move it.** The three-dimensional trap and the single column agree to
   within 3 K, with no consistent sign. In other words, so far the answer to the first
   question is set by radiation, not by circulation.
-* **K2-18 b is drier than our planet.** Its spectrum allows about ten times less water
-  than our model gives at the same temperature. Matching it needs a trap roughly 20 K
-  colder.
+* **K2-18 b is drier than our planet.** Lit by its measured starlight with 30% of it
+  reflected, our single column holds about 30 times more water above the trap than its
+  spectrum allows. Matching it means reflecting nearly 60%, with a trap near 208 K.
+* **These runs were a little too wet.** The three-dimensional runs so far treated the cold
+  trap as liquid water, not ice, which lets through about 1.6 times too much at 250 K and
+  1.3 times at 265 K. New runs use a curve fitted to ice.
 * **Real gases may make this harder.** In a first, short test with wavelength-resolved
   opacities, methane and water absorb the star's near-infrared light and warm the air
   above 10 mbar. The trap warms by 6–7 K and lets more water through. If that holds,
@@ -126,14 +129,17 @@ the simplest way, with one band for starlight and one for heat.
   0.5–1 bar it adds 12–16 K at 265 K and 3–6 K at 250 K. The cold trap moves by less than
   0.6 K. The deep interior barely changes on these timescales; it remembers how the
   planet formed.
-* **Ammonia hides only under the right ultraviolet.** Each of our planets has a window
-  of stellar ultraviolet, a factor of 2–6 wide, in which ammonia vanishes with the layer
-  and survives without it. The window for the 265 K planet sits 3–4 times brighter than
-  the one for the 250 K planet. A missing ammonia feature therefore tells us about the
-  layer only once we know how bright the host star is in the near-ultraviolet.
-* **Carbon monoxide remembers.** A planet that formed layered carries 7 times more of it
-  than one that formed well mixed at 250 K, and 2.6 times more at 265 K. Above 285 K
-  the difference is gone.
+* **The layer probably does not hide K2-18 b's ammonia.** We first assumed about 100 times
+  more ultraviolet than stars like K2-18 emit. With measured spectra of two similar stars,
+  and water vapour shading the ammonia, the layer would have to mix over ten times more
+  slowly than detailed simulations find. The ultraviolet windows quoted here before used
+  the old value and are withdrawn until the three-dimensional runs are analysed again.
+* **Carbon monoxide remembers.** With a warm interior (90 K), a planet that formed layered
+  carries about 10 times more of it than one that formed well mixed at 250 K, and 3 times
+  more at 265 K. Above 285 K the difference is gone.
+* **But K2-18 b shows little carbon monoxide.** At 100 times solar metallicity a layered
+  planet stays under the measured limit only if its interior is cooler than about 43 K.
+  Details: [`docs/k2-18b_constraints.md`](docs/k2-18b_constraints.md).
 
 ## Where things stand
 
@@ -147,6 +153,7 @@ will come from.
 ## Documents
 
 * [`docs/science_case.md`](docs/science_case.md): the literature, the gaps, the hypotheses
+* [`docs/k2-18b_constraints.md`](docs/k2-18b_constraints.md): the emulator against K2-18 b's measured limits
 * [`docs/experiment_design.md`](docs/experiment_design.md): the run plan and when a run counts as finished
 * [`docs/pcm_on_fir.md`](docs/pcm_on_fir.md): building and running the PCM on the Fir cluster
 * [`docs/VERIFY.md`](docs/VERIFY.md): what was written from memory and still needs checking
